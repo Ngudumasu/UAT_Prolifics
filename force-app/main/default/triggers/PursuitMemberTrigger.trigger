@@ -1,0 +1,1 @@
+trigger PursuitMemberTrigger on Pursuit_Member__c (after insert) { PursuitService.notifyMembers(Trigger.new); }

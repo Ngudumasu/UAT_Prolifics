@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Information_For_SQL</fullName>
+    <active>true</active>
+    <description>Requires essential sales qualification information when moving a Lead to SQL.</description>
+    <errorConditionFormula>AND(
+            ISCHANGED(Status),
+            ISPICKVAL(Status, &quot;SQL&quot;),
+            OR(
+                ISBLANK(FirstName),
+                ISBLANK(LastName),
+                ISBLANK(Company),
+                ISBLANK(Title),
+                AND(
+                    ISBLANK(Email),
+                    ISBLANK(Phone)
+                ),
+                ISBLANK(TEXT(Industry))
+            )
+        )</errorConditionFormula>
+    <errorMessage>Please provide First Name, Last Name, Company, Title, Industry and either Email or Phone before moving this Lead to SQL.</errorMessage>
+</ValidationRule>

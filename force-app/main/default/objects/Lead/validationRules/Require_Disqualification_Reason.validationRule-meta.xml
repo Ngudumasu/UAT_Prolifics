@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Disqualification_Reason</fullName>
+    <active>true</active>
+    <description>Requires a Disqualification Reason when moving a Lead to Disqualified.</description>
+    <errorConditionFormula>AND(
+            ISCHANGED(Status),
+            ISPICKVAL(Status, &quot;Disqualified&quot;),
+            ISBLANK(Disqualification_Reason__c)
+        )</errorConditionFormula>
+    <errorMessage>Please select a Disqualification Reason before moving this Lead to Disqualified.</errorMessage>
+</ValidationRule>
