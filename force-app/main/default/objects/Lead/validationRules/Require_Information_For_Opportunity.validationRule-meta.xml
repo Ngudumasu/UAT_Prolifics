@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Information_For_Opportunity</fullName>
+    <active>true</active>
+    <description>Requires business information before moving a Lead to Opportunity</description>
+    <errorConditionFormula>AND(
+            ISCHANGED(Status),
+            ISPICKVAL(Status, &quot;Opportunity&quot;),
+            OR(
+                ISBLANK(Company),
+                AND(
+                    NOT(INCLUDES(Service_Interest__c, &quot;AI&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;Data&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;SAP&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;Salesforce&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;QE&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;Cloud&quot;))
+                ),
+                ISBLANK(TEXT(Rating)),
+                ISBLANK(AnnualRevenue)
+            )
+        )</errorConditionFormula>
+    <errorMessage>Please provide Company, Service Interest, Rating and Annual Revenue before moving this Lead to Opportunity.</errorMessage>
+</ValidationRule>

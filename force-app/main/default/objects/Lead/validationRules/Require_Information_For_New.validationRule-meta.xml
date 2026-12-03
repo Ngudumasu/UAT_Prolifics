@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Information_For_New</fullName>
+    <active>true</active>
+    <description>Requires Last Name and Company when moving a Lead to New.</description>
+    <errorConditionFormula>AND(
+            ISCHANGED(Status),
+            ISPICKVAL(Status, &quot;New&quot;),
+            OR(
+                ISBLANK(LastName),
+                ISBLANK(Company)
+            )
+        )</errorConditionFormula>
+    <errorMessage>Please provide Last Name and Company before moving this Lead to New.</errorMessage>
+</ValidationRule>

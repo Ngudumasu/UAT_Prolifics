@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Marketing_Owner__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Identifies the marketing user responsible for managing marketing-related activities and engagement for the Lead. This is tracked separately from the Sales Owner.</description>
+    <label>Marketing Owner</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Marketing_Owned_Leads</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <type>Lookup</type>
+</CustomField>
