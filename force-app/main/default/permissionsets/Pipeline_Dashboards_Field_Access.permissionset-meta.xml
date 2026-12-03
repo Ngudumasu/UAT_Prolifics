@@ -18,4 +18,8 @@
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Pipeline Dashboards Field Access</label>
+    <pageAccesses>
+        <apexPage>Pipeline_Dashboard</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
 </PermissionSet>
