@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Pipeline_Region__c</fullName>
+    <description>Pipeline dashboards: groups the Opportunity into US, UK, India or Rest of world from the Account billing country, matching Lead Pipeline Region. Created 2026-12-03.</description>
+    <externalId>false</externalId>
+    <formula>IF(ISBLANK(Account.BillingCountry), &quot;Unknown&quot;, CASE(UPPER(TRIM(Account.BillingCountry)), &quot;US&quot;, &quot;US&quot;, &quot;USA&quot;, &quot;US&quot;, &quot;U.S.&quot;, &quot;US&quot;, &quot;U.S.A.&quot;, &quot;US&quot;, &quot;UNITED STATES&quot;, &quot;US&quot;, &quot;UNITED STATES OF AMERICA&quot;, &quot;US&quot;, &quot;UK&quot;, &quot;UK&quot;, &quot;GB&quot;, &quot;UK&quot;, &quot;U.K.&quot;, &quot;UK&quot;, &quot;UNITED KINGDOM&quot;, &quot;UK&quot;, &quot;GREAT BRITAIN&quot;, &quot;UK&quot;, &quot;ENGLAND&quot;, &quot;UK&quot;, &quot;SCOTLAND&quot;, &quot;UK&quot;, &quot;WALES&quot;, &quot;UK&quot;, &quot;NORTHERN IRELAND&quot;, &quot;UK&quot;, &quot;IN&quot;, &quot;India&quot;, &quot;INDIA&quot;, &quot;India&quot;, &quot;Rest of world&quot;))</formula>
+    <inlineHelpText>Set automatically from the Account&apos;s Billing Country. Fix the Account&apos;s country if the region looks wrong.</inlineHelpText>
+    <label>Pipeline Region</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
