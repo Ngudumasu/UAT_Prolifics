@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexPage xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <availableInTouch>false</availableInTouch>
+    <confirmationTokenRequired>false</confirmationTokenRequired>
+    <description>Live pipeline dashboard (US, UK, All regions, My pipeline). No Apex; reads data with the viewer&apos;s own session.</description>
+    <label>Pipeline Dashboard</label>
+</ApexPage>

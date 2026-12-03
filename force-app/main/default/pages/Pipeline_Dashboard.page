@@ -1,0 +1,537 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" title="Pipeline Dashboard">
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Pipeline Dashboard</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#e5e7eb;--fg:#15171c;--muted:#6b7280;--soft:#f1f3f6;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--c0:#2f6fed;--c1:#93b4f8;--c2:#14a38b;--c3:#8b5cf6;--c4:#f2a93b;--c5:#e5537a;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1360px;margin:0 auto;padding:28px 28px 48px;display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.kicker{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h1{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;font-size:34px;line-height:1.1;margin:0}
+.take{margin:10px 0 0;color:var(--muted);max-width:72ch;font-size:14.5px}
+.take b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.tabs{display:inline-flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:7px 16px;border-radius:999px;cursor:pointer;transition:background .18s,color .18s}
+.tab:hover{color:var(--fg)}
+.tab.on{background:var(--fg);color:#fff}
+.period{font-size:12px;color:var(--muted);text-align:right;margin-top:6px}
+.refresh{appearance:none;border:0;background:none;color:var(--c0);font:inherit;font-size:12px;cursor:pointer;padding:0 0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;animation:rise .45s both}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,24,40,.08);border-color:#d5d9e0}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bar)}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+.kpi .v{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:34px;line-height:1.15;margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .s{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kpi .go{position:absolute;right:14px;top:14px;font-size:12px;color:var(--muted);opacity:0;transition:opacity .18s}
+.kpi:hover .go{opacity:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:8px;min-width:0;animation:rise .5s both}
+.card h2{font-size:15.5px;font-weight:600;margin:0}
+.sub{font-size:12.5px;color:var(--muted);margin:0}
+.chart{position:relative;min-height:60px;margin-top:6px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-size:12px;fill:#4b5563}
+.chart .lb{fill:var(--fg);font-weight:500}
+.chart .vl{fill:var(--fg);font-variant-numeric:tabular-nums}
+.hit{cursor:pointer}
+.hit:hover .bar,.bar.hit:hover{filter:brightness(.92)}
+.bar{transform-box:fill-box;transform-origin:left center;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.fbar{transform-box:fill-box;transform-origin:center;animation:growc .7s cubic-bezier(.2,.8,.2,1) both}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.empty{color:var(--muted);font-size:13px;padding:18px 0}
+.closedbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);margin:6px 0 4px}
+.closedbar div{transform-origin:left;animation:grow .7s both}
+.crow{display:grid;grid-template-columns:14px 1fr auto auto 14px;gap:12px;align-items:center;padding:9px 8px;border-radius:9px;cursor:pointer;transition:background .15s}
+.crow:hover{background:var(--soft)}
+.crow i{width:10px;height:10px;border-radius:3px}
+.crow .n{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.crow .a{font-weight:600;font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+.crow .ch{color:var(--muted)}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.t th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t tbody tr{cursor:pointer;transition:background .12s}
+.t tbody tr:hover{background:var(--soft)}
+.t tr:last-child td{border-bottom:0}
+.t .num{text-align:right}
+.t a{color:var(--fg);text-decoration:none;font-weight:500}
+.t tbody tr:hover a{color:var(--c0)}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+.pill.warn{color:var(--warn);border-color:currentColor}
+.pill.bad{color:var(--bad);border-color:currentColor}
+.pill.ok{color:var(--ok);border-color:currentColor}
+.chip{appearance:none;font:inherit;font-size:12px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.chip:hover{color:var(--fg);border-color:#cfd4dc}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+details.foot{font-size:12.5px;color:var(--muted)}
+details.foot summary{cursor:pointer}
+details.foot ul{margin:8px 0 0;padding-left:18px;line-height:1.7}
+#tip{position:fixed;pointer-events:none;z-index:50;background:#15171c;color:#fff;border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transition:opacity .1s;white-space:nowrap}
+#tip .k{color:#a3a9b6}
+#tip .h{font-weight:600}
+#ov{position:fixed;inset:0;z-index:40;background:rgba(17,20,28,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:24px}
+#ov.on{display:flex;animation:fade .18s both}
+.modal{background:var(--panel);border-radius:18px;width:min(1040px,100%);max-height:min(86vh,900px);display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.25);animation:pop .22s cubic-bezier(.2,.9,.3,1.2) both}
+.mh{padding:20px 22px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.mh h3{margin:0;font-size:19px;font-weight:600}
+.mh p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.x{appearance:none;border:0;background:var(--soft);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;color:var(--muted);flex:none}
+.x:hover{color:var(--fg)}
+.stats{display:flex;gap:28px;padding:12px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.stats div{font-size:12px;color:var(--muted)}
+.stats b{display:block;font-size:20px;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.mb{overflow:auto;padding:0 12px 12px}
+.mf{padding:10px 22px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+#loading{display:flex;align-items:center;gap:12px;color:var(--muted);padding:60px 0;justify-content:center}
+.spin{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--c0);animation:spin .8s linear infinite}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px 16px;font-size:13px}
+.sk{height:118px;border-radius:var(--r);background:linear-gradient(90deg,#eceef2 0,#f6f7f9 50%,#eceef2 100%);background-size:200% 100%;animation:sh 1.2s infinite}
+[hidden]{display:none!important}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growc{from{transform:scaleX(.05);opacity:0}to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sh{to{background-position:-200% 0}}
+@media (max-width:640px){.wrap{padding:18px 14px 36px}h1{font-size:27px}.kpi .v{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="head">
+    <div>
+      <p class="kicker">Prolifics · Salesforce pipeline</p>
+      <h1>Pipeline from MQL to close</h1>
+      <p class="take" id="take">Loading live data from Salesforce…</p>
+    </div>
+    <div>
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab" data-view="US">US</button>
+        <button class="tab" data-view="UK">UK</button>
+        <button class="tab" data-view="All">All regions</button>
+        <button class="tab" data-view="Mine">My pipeline</button>
+      </div>
+      <div class="period"><span id="period"></span><button class="refresh" id="refresh" title="Reload from Salesforce">↻ Refresh</button></div>
+    </div>
+  </header>
+
+  <div id="error" class="err" hidden="hidden"></div>
+
+  <section class="kpis" id="kpis"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></section>
+
+  <div id="body" hidden="hidden">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="grid">
+        <article class="card"><h2>Lead to Opportunity funnel</h2><p class="sub">Leads created this fiscal quarter, by the furthest step reached. Click a step to see the leads.</p><div class="chart" id="funnel"></div></article>
+        <article class="card"><h2>Pipeline by stage</h2><p class="sub">Open opportunities. Click a stage to filter the deal list; double-click to see every deal.</p>
+          <div class="legend"><span><i style="background:var(--c1)"></i>Open amount</span><span><i style="background:var(--c0)"></i>Weighted (amount × probability)</span></div>
+          <div class="chart" id="stages"></div></article>
+      </div>
+      <div class="grid">
+        <article class="card"><h2>Region split</h2><p class="sub" id="regionSub"></p><div class="legend" id="stepLegend"></div><div class="chart" id="regions"></div></article>
+        <article class="card"><h2>Won, lost and dead</h2><p class="sub">Opportunities closed this fiscal quarter. Click an outcome for the deals.</p><div id="closed"></div></article>
+      </div>
+      <div class="grid" data-views="US All">
+        <article class="card"><h2>Pipeline by hunter</h2><p class="sub">Open amount per opportunity owner</p><div class="chart" id="owners"></div></article>
+        <article class="card" data-views="US"><h2>Pipeline by Client Partner</h2><p class="sub">Open amount per Client Partner on the deal's Pursuit</p><div class="chart" id="partners"></div></article>
+        <article class="card" data-views="All"><h2>Pipeline by practice</h2><p class="sub">Open amount per practice; blank shown as Not set</p><div class="chart" id="practicesAll"></div></article>
+      </div>
+      <div class="grid" data-views="UK">
+        <article class="card"><h2>MQL to SQL by lead source</h2><p class="sub">UK leads this quarter: which sources turn into SQLs and pipeline</p><div class="chart" id="sources"></div></article>
+        <article class="card"><h2>Pipeline by practice</h2><p class="sub">Open UK amount per practice; blank shown as Not set</p><div class="chart" id="practices"></div></article>
+      </div>
+      <div class="grid" data-views="Mine">
+        <article class="card"><h2>My MQLs waiting</h2><p class="sub">My leads in New, MQL or Contacted (quality check), oldest first</p><div class="tw"><table class="t"><thead><tr><th>Lead</th><th>Company</th><th>Status</th><th>Region</th><th class="num">Days waiting</th></tr></thead><tbody id="waiting"></tbody></table></div></article>
+        <article class="card"><h2>Stuck deals</h2><p class="sub">My open deals with no stage change for 30 days or more</p><div class="tw"><table class="t"><thead><tr><th>Opportunity</th><th>Stage</th><th class="num">Amount</th><th class="num">Days in stage</th></tr></thead><tbody id="stuck"></tbody></table></div></article>
+      </div>
+      <article class="card">
+        <div class="row"><div><h2>Open deals</h2><p class="sub" id="dealsSub"></p></div>
+          <div style="display:flex;gap:8px"><button class="chip" id="clearStage" hidden="hidden">Clear stage filter ✕</button><button class="chip" id="allDeals">See all deals ↗</button></div></div>
+        <div class="tw"><table class="t"><thead><tr><th>Opportunity</th><th>Account</th><th>Stage</th><th>Region</th><th>Owner</th><th>Close date</th><th class="num">Amount</th><th class="num">Weighted</th></tr></thead><tbody id="deals"></tbody></table></div>
+      </article>
+      <details class="foot">
+        <summary>How these numbers are worked out</summary>
+        <ul>
+          <li><b>MQL</b>: a Lead created in Salesforce this fiscal quarter. HubSpot pushes a lead into Salesforce when it becomes an MQL, so the created date is the MQL date.</li>
+          <li><b>Funnel steps</b> come from Lead Status: New and MQL = MQL; Contacted = Quality check; SQL = SQL; converted = Converted to Opportunity. Nurturing and Disqualified count as returned to nurture.</li>
+          <li><b>Region</b> comes from the Lead's Country, and the Account's Billing Country for opportunities.</li>
+          <li><b>Weighted pipeline</b> is Amount × stage probability (Salesforce Expected Revenue).</li>
+          <li><b>My pipeline</b> shows leads and opportunities owned by whoever is viewing this page.</li>
+          <li>Every number is read live from Salesforce with your own access, each time the page opens or you press Refresh.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div id="tip"></div>
+<div id="ov" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+
+<script src="/soap/ajax/62.0/connection.js" type="text/javascript"></script>
+<script type="text/javascript">
+sforce.connection.sessionId = '{!$Api.Session_ID}';
+window.PD_ME = '{!$User.Id}';
+window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
+</script>
+<script type="text/javascript">
+//<![CDATA[
+(function () {
+  'use strict';
+  var STEPS = ['1. MQL', '2. Quality check', '3. SQL', '4. Converted to Opportunity', '5. Returned to nurture'];
+  var SHORT = { '1. MQL': 'MQL', '2. Quality check': 'Quality check', '3. SQL': 'SQL', '4. Converted to Opportunity': 'Converted', '5. Returned to nurture': 'Nurture' };
+  var STEP_COLORS = ['#2f6fed', '#14a38b', '#8b5cf6', '#f2a93b', '#b8c0cc'];
+  var REACH = { 'MQL': STEPS, 'Quality check': [STEPS[1], STEPS[2], STEPS[3]], 'SQL': [STEPS[2], STEPS[3]], 'Converted': [STEPS[3]] };
+  var VIEW_NAME = { US: 'US', UK: 'UK', All: 'All regions', Mine: 'My pipeline' };
+  var ME = String(window.PD_ME || '').slice(0, 15);
+  var S = { view: 'US', stage: null, leads: [], opps: [], cp: {}, stageOrder: {} };
+  var acts = {}, actN = 0;
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(v) { v = +v || 0; var a = Math.abs(v); if (a >= 1e6) return '$' + (v / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M'; if (a >= 1e3) return '$' + Math.round(v / 1e3) + 'K'; return '$' + Math.round(v); }
+  function moneyFull(v) { return '$' + Math.round(+v || 0).toLocaleString('en-US'); }
+  function int(v) { return (+v || 0).toLocaleString('en-US'); }
+  function pct(v) { return (v == null || isNaN(v)) ? '—' : Math.round(v * 100) + '%'; }
+  function sum(a, f) { var t = 0; for (var i = 0; i < a.length; i++) t += f(a[i]) || 0; return t; }
+  function same(id) { return String(id || '').slice(0, 15) === ME; }
+  function inView(r, v) { return v === 'All' ? true : v === 'Mine' ? same(r.OwnerId) : r.Region === v; }
+  function group(a, f) { var m = {}, order = []; a.forEach(function (r) { var k = f(r); if (!m[k]) { m[k] = []; order.push(k); } m[k].push(r); }); return order.map(function (k) { return { key: k, rows: m[k] }; }); }
+  function fmtDate(s) { if (!s) return '—'; var d = new Date(String(s).slice(0, 10) + 'T00:00:00Z'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function daysSince(s) { return s ? Math.floor((Date.now() - new Date(s).getTime()) / 864e5) : 0; }
+  function quarter() { var n = new Date(), q = Math.floor(n.getMonth() / 3); return { q: q + 1, y: n.getFullYear(), start: new Date(n.getFullYear(), q * 3, 1), end: new Date(n.getFullYear(), q * 3 + 3, 0) }; }
+  function act(fn) { var k = 'a' + (++actN); acts[k] = fn; return k; }
+  function tipAttr(lines) { return ' data-tip="' + esc(JSON.stringify(lines)) + '"'; }
+  var LX = (function () {
+    var h = location.hostname, base;
+    if (/\.vf\.force\.com$/.test(h)) base = 'https://' + h.replace(/--c\./, '.').replace(/\.vf\.force\.com$/, '.lightning.force.com');
+    else base = location.origin;
+    return function (obj, id) { return base + '/lightning/r/' + obj + '/' + id + '/view'; };
+  })();
+  var ctx = document.createElement('canvas').getContext('2d');
+  function tw(strings, weight) { ctx.font = (weight || 400) + ' 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif'; var w = 0; strings.forEach(function (s) { w = Math.max(w, ctx.measureText(String(s)).width); }); return w; }
+  function widthOf(el) { return Math.max(260, el.clientWidth || 420); }
+  function empty(el, t) { el.innerHTML = '<div class="empty">' + esc(t) + '</div>'; }
+
+  // ---------- Salesforce ----------
+  function query(soql) {
+    return new Promise(function (resolve, reject) {
+      var out = [];
+      var cb = {
+        onSuccess: function onPage(res) {
+          out = out.concat(res.getArray('records'));
+          if (res.getBoolean('done') || !res.queryLocator) resolve(out);
+          else sforce.connection.queryMore(res.queryLocator, { onSuccess: onPage, onFailure: cb.onFailure });
+        },
+        onFailure: function (e) { reject(e); }
+      };
+      sforce.connection.query(soql, cb);
+    });
+  }
+  function rel(r, a, b) { return r[a] && r[a][b] != null ? r[a][b] : null; }
+  function bool(v) { return v === true || v === 'true'; }
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function errText(e) { if (!e) return 'Unknown error'; if (e.faultstring) return e.faultstring; if (e.message) return e.message; try { return JSON.stringify(e).slice(0, 400); } catch (x) { return String(e); } }
+
+  function load() {
+    $('error').hidden = true;
+    var Q = [
+      query("SELECT Id, Name, Company, Status, LeadSource, Pipeline_Region__c, Pipeline_Funnel_Step__c, OwnerId, Owner.Name, CreatedDate, IsConverted FROM Lead WHERE CreatedDate = THIS_FISCAL_QUARTER ORDER BY CreatedDate LIMIT 5000"),
+      query("SELECT Id, Name, Account.Name, StageName, Amount, Probability, ExpectedRevenue, CloseDate, IsClosed, IsWon, Pipeline_Region__c, Practice__c, LeadSource, OwnerId, Owner.Name, LastStageChangeDate, CreatedDate FROM Opportunity WHERE IsClosed = false OR CloseDate = THIS_FISCAL_QUARTER ORDER BY Amount DESC NULLS LAST LIMIT 5000"),
+      query("SELECT Opportunity__c, Client_Partner__r.Name FROM Pursuit__c WHERE Opportunity__c != null LIMIT 5000").catch(function () { return []; }),
+      query("SELECT ApiName, SortOrder FROM OpportunityStage WHERE IsActive = true ORDER BY SortOrder").catch(function () { return []; })
+    ];
+    return Promise.all(Q).then(function (res) {
+      S.leads = res[0].map(function (r) { return { Id: r.Id, Name: r.Name, Company: r.Company, Status: r.Status, LeadSource: r.LeadSource || 'Not set', Region: r.Pipeline_Region__c || 'Others', Step: r.Pipeline_Funnel_Step__c, OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name'), CreatedDate: r.CreatedDate, IsConverted: bool(r.IsConverted) }; });
+      S.opps = res[1].map(function (r) { return { Id: r.Id, Name: r.Name, Account: rel(r, 'Account', 'Name'), StageName: r.StageName, Amount: num(r.Amount), Weighted: num(r.ExpectedRevenue), Probability: num(r.Probability), CloseDate: r.CloseDate, IsClosed: bool(r.IsClosed), IsWon: bool(r.IsWon), Region: r.Pipeline_Region__c || 'Others', Practice: r.Practice__c || 'Not set', OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name') || 'No owner', LastStage: r.LastStageChangeDate || r.CreatedDate }; });
+      S.cp = {}; res[2].forEach(function (p) { S.cp[String(p.Opportunity__c).slice(0, 15)] = rel(p, 'Client_Partner__r', 'Name') || 'No Client Partner'; });
+      S.stageOrder = {}; res[3].forEach(function (s) { S.stageOrder[s.ApiName] = +s.SortOrder; });
+      $('body').hidden = false;
+      render();
+    }).catch(function (e) {
+      var t = errText(e);
+      var hint = /Pipeline_Region__c|Pipeline_Funnel_Step__c|No such column|INVALID_FIELD/i.test(t) ? ' You may need the "Pipeline Dashboards Field Access" permission set. Ask your Salesforce admin.' : '';
+      $('error').textContent = 'Could not load data from Salesforce: ' + t + hint;
+      $('error').hidden = false; $('kpis').innerHTML = ''; $('take').textContent = '—';
+    });
+  }
+
+  // ---------- popup ----------
+  function openList(title, sub, rows, kind) {
+    var isOpp = kind === 'opp';
+    var total = isOpp ? sum(rows, function (r) { return r.Amount; }) : 0;
+    var wt = isOpp ? sum(rows, function (r) { return r.Weighted; }) : 0;
+    var h = '<div class="mh"><div><h3>' + esc(title) + '</h3><p>' + esc(sub || '') + '</p></div><button class="x" data-close="1" aria-label="Close">✕</button></div>';
+    h += '<div class="stats"><div><b>' + int(rows.length) + '</b>' + (isOpp ? 'opportunities' : 'leads') + '</div>';
+    if (isOpp) h += '<div><b>' + moneyFull(total) + '</b>amount</div><div><b>' + moneyFull(wt) + '</b>weighted</div>';
+    else { var c = rows.filter(function (r) { return r.IsConverted; }).length; h += '<div><b>' + int(c) + '</b>converted</div><div><b>' + pct(rows.length ? c / rows.length : null) + '</b>conversion</div>'; }
+    h += '</div><div class="mb">';
+    if (!rows.length) h += '<div class="empty" style="padding:24px 10px">Nothing to show.</div>';
+    else {
+      h += '<table class="t"><thead><tr>' + (isOpp ? '<th>Opportunity</th><th>Account</th><th>Stage</th><th>Region</th><th>Owner</th><th>Close date</th><th class="num">Amount</th><th class="num">Weighted</th>' : '<th>Lead</th><th>Company</th><th>Status</th><th>Step</th><th>Source</th><th>Region</th><th>Owner</th><th>Created</th>') + '</tr></thead><tbody>';
+      rows.slice(0, 500).forEach(function (r) {
+        var url = LX(isOpp ? 'Opportunity' : 'Lead', r.Id);
+        h += '<tr data-url="' + esc(url) + '">';
+        if (isOpp) h += '<td><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.Name) + '</a></td><td>' + esc(r.Account || '—') + '</td><td><span class="pill">' + esc(r.StageName) + '</span></td><td>' + esc(r.Region) + '</td><td>' + esc(r.Owner) + '</td><td>' + fmtDate(r.CloseDate) + '</td><td class="num">' + money(r.Amount) + '</td><td class="num">' + money(r.Weighted) + '</td>';
+        else h += '<td><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.Name) + '</a></td><td>' + esc(r.Company || '—') + '</td><td>' + esc(r.Status || '—') + '</td><td><span class="pill' + (r.IsConverted ? ' ok' : '') + '">' + esc(SHORT[r.Step] || r.Step || '—') + '</span></td><td>' + esc(r.LeadSource) + '</td><td>' + esc(r.Region) + '</td><td>' + esc(r.Owner || '—') + '</td><td>' + fmtDate(r.CreatedDate) + '</td>';
+        h += '</tr>';
+      });
+      h += '</tbody></table>';
+    }
+    h += '</div><div class="mf">' + (rows.length > 500 ? 'Showing the first 500. ' : '') + 'Click a row to open the record in Salesforce. Press Esc to close.</div>';
+    $('modal').innerHTML = h; $('ov').classList.add('on'); hideTip();
+  }
+  function closeModal() { $('ov').classList.remove('on'); }
+
+  // ---------- charts ----------
+  function hbars(el, rows, o) {
+    if (!rows.length) return empty(el, o.empty || 'Nothing to show for this view.');
+    var W = widthOf(el), rh = 32;
+    var lw = Math.min(W * 0.42, tw(rows.map(function (r) { return r.label; }), 500) + 12);
+    var vw = tw(rows.map(function (r) { return o.fmt(r.value); })) + 14;
+    var max = Math.max.apply(null, rows.map(function (r) { return r.value; })) || 1;
+    var cw = Math.max(20, W - lw - vw), H = rows.length * rh;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img">';
+    rows.forEach(function (r, i) {
+      var y = i * rh, w = Math.max(3, r.value / max * cw);
+      s += '<g class="hit" data-act="' + r.act + '"' + tipAttr(r.tip) + '>';
+      s += '<rect x="0" y="' + y + '" width="' + W + '" height="' + rh + '" fill="transparent"/>';
+      s += '<text class="lb" x="' + (lw - 10) + '" y="' + (y + rh / 2) + '" dy=".35em" text-anchor="end">' + esc(r.label) + '</text>';
+      s += '<rect class="bar" style="animation-delay:' + (i * 40) + 'ms" x="' + lw + '" y="' + (y + 6) + '" width="' + w + '" height="' + (rh - 12) + '" rx="5" fill="' + (o.color || 'var(--c0)') + '"/>';
+      s += '<text class="vl" x="' + (lw + w + 7) + '" y="' + (y + rh / 2) + '" dy=".35em">' + esc(o.fmt(r.value)) + '</text></g>';
+    });
+    el.innerHTML = s + '</svg>';
+  }
+  function stacked(el, rows, o) {
+    if (!rows.length) return empty(el, o.empty || 'Nothing to show for this view.');
+    var W = widthOf(el), rh = 36;
+    var lw = Math.min(W * 0.36, tw(rows.map(function (r) { return r.label; }), 500) + 12);
+    var ew = o.extra ? tw(rows.map(function (r) { return o.extra(r); })) + 18 : 0;
+    var tw2 = tw(rows.map(function (r) { return int(r.total); })) + 12;
+    var max = Math.max.apply(null, rows.map(function (r) { return r.total; })) || 1;
+    var cw = Math.max(20, W - lw - tw2 - ew), H = rows.length * rh;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img">';
+    rows.forEach(function (r, i) {
+      var y = i * rh, x0 = lw;
+      s += '<g style="opacity:' + (r.dim ? 0.35 : 1) + '">';
+      s += '<text class="lb" x="' + (lw - 10) + '" y="' + (y + rh / 2) + '" dy=".35em" text-anchor="end">' + esc(r.label) + '</text>';
+      STEPS.forEach(function (st, k) {
+        var n = r.counts[st] || 0; if (!n) return;
+        var w = n / max * cw;
+        s += '<rect class="bar hit" style="animation-delay:' + (i * 50) + 'ms" data-act="' + act(r.onSeg(st)) + '"' + tipAttr([[r.label], [SHORT[st], int(n) + ' of ' + int(r.total) + ' leads'], ['Click to see the leads']]) + ' x="' + x0 + '" y="' + (y + 7) + '" width="' + Math.max(1, w - 1.5) + '" height="' + (rh - 14) + '" rx="3" fill="' + STEP_COLORS[k] + '"/>';
+        x0 += w;
+      });
+      s += '<text class="vl" x="' + (x0 + 6) + '" y="' + (y + rh / 2) + '" dy=".35em">' + int(r.total) + '</text>';
+      if (o.extra) s += '<text class="vl hit" data-act="' + act(r.onExtra) + '"' + tipAttr([[r.label], ['Open pipeline', moneyFull(r.extraVal)], ['Click to see the deals']]) + ' x="' + W + '" y="' + (y + rh / 2) + '" dy=".35em" text-anchor="end" style="font-weight:600">' + esc(o.extra(r)) + '</text>';
+      s += '</g>';
+    });
+    el.innerHTML = s + '</svg>';
+  }
+
+  // ---------- render ----------
+  function render() {
+    acts = {}; actN = 0;
+    var v = S.view;
+    document.querySelectorAll('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
+    document.querySelectorAll('[data-views]').forEach(function (el) { el.hidden = el.getAttribute('data-views').split(' ').indexOf(v) < 0; });
+    var q = quarter();
+    $('period').textContent = 'Fiscal Q' + q.q + ' ' + q.y + ' · ' + q.start.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' + q.end.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+    var L = S.leads.filter(function (r) { return inView(r, v); });
+    var O = S.opps.filter(function (r) { return inView(r, v); });
+    var open = O.filter(function (r) { return !r.IsClosed; });
+    var closed = O.filter(function (r) { return r.IsClosed; });
+    var won = closed.filter(function (r) { return r.IsWon; });
+    var conv = L.filter(function (r) { return r.Step === STEPS[3]; });
+    var waiting = L.filter(function (r) { return ['New', 'MQL', 'Contacted'].indexOf(r.Status) >= 0; });
+    var qs = new Date(Date.UTC(q.y, (q.q - 1) * 3, 1)), qe = new Date(Date.UTC(q.y, q.q * 3, 1));
+    var closing = open.filter(function (r) { var d = new Date(r.CloseDate + 'T00:00:00Z'); return d >= qs && d < qe; });
+    var openAmt = sum(open, function (r) { return r.Amount; }), wAmt = sum(open, function (r) { return r.Weighted; });
+    var vn = VIEW_NAME[v];
+    var byAmt = function (a, b) { return b.Amount - a.Amount; };
+
+    // takeaway
+    var who = v === 'Mine' ? ((window.PD_ME_NAME ? window.PD_ME_NAME + ', you have ' : 'You have ')) : v === 'All' ? 'Across all regions there is ' : vn + ' has ';
+    $('take').innerHTML = esc(who) + '<b>' + money(openAmt) + '</b> of open pipeline across <b>' + int(open.length) + '</b> ' + (open.length === 1 ? 'deal' : 'deals') + ', <b>' + money(wAmt) + '</b> weighted. This quarter <b>' + int(L.length) + '</b> ' + (L.length === 1 ? 'MQL came in' : 'MQLs came in') + ' and <b>' + pct(L.length ? conv.length / L.length : null) + '</b> converted to an opportunity.';
+
+    // KPIs
+    var my = v === 'Mine';
+    var tiles = [
+      my ? { l: 'My MQLs waiting', v: int(waiting.length), s: 'New, MQL or Contacted', c: 'var(--c0)', f: function () { openList('My MQLs waiting', 'Leads in New, MQL or Contacted', waiting, 'lead'); } }
+         : { l: 'MQLs this quarter', v: int(L.length), s: int(conv.length) + ' converted to opportunity', c: 'var(--c0)', f: function () { openList('MQLs this quarter · ' + vn, 'Leads created this fiscal quarter', L, 'lead'); } },
+      { l: my ? 'My MQL → Opportunity' : 'MQL → Opportunity', v: pct(L.length ? conv.length / L.length : null), s: int(conv.length) + ' of ' + int(L.length) + ' MQLs', c: 'var(--c2)', f: function () { openList('Converted to opportunity · ' + vn, 'This quarter\'s leads that converted', conv, 'lead'); } },
+      { l: my ? 'My open pipeline' : 'Open pipeline', v: money(openAmt), s: int(open.length) + ' open deals', c: 'var(--c3)', f: function () { openList('Open pipeline · ' + vn, 'Every open opportunity, largest first', open.slice().sort(byAmt), 'opp'); } },
+      { l: my ? 'My weighted pipeline' : 'Weighted pipeline', v: money(wAmt), s: 'Amount × stage probability', c: 'var(--c4)', f: function () { openList('Weighted pipeline · ' + vn, 'Open opportunities by weighted amount', open.slice().sort(function (a, b) { return b.Weighted - a.Weighted; }), 'opp'); } },
+      my ? { l: 'Closing this quarter', v: money(sum(closing, function (r) { return r.Amount; })), s: int(closing.length) + ' open deals due', c: 'var(--c5)', f: function () { openList('Closing this quarter', 'My open deals with a close date this quarter', closing.slice().sort(byAmt), 'opp'); } }
+         : { l: 'Won this quarter', v: money(sum(won, function (r) { return r.Amount; })), s: int(won.length) + ' won · ' + int(closed.filter(function (r) { return r.StageName === 'Closed Lost'; }).length) + ' lost · ' + int(closed.filter(function (r) { return r.StageName === 'Closed Dead'; }).length) + ' dead', c: 'var(--ok)', f: function () { openList('Won this quarter · ' + vn, 'Opportunities won this fiscal quarter', won.slice().sort(byAmt), 'opp'); } }
+    ];
+    $('kpis').innerHTML = tiles.map(function (t, i) { return '<div class="kpi" style="--bar:' + t.c + ';animation-delay:' + (i * 50) + 'ms" data-act="' + act(t.f) + '"><span class="go">Details ↗</span><div class="l">' + esc(t.l) + '</div><div class="v">' + esc(t.v) + '</div><div class="s">' + esc(t.s) + '</div></div>'; }).join('');
+
+    // funnel
+    (function () {
+      var el = $('funnel');
+      if (!L.length) return empty(el, 'No leads created this quarter for this view.');
+      var steps = Object.keys(REACH).map(function (k) { var rows = L.filter(function (r) { return REACH[k].indexOf(r.Step) >= 0; }); return { k: k, rows: rows, n: rows.length }; });
+      var nur = L.filter(function (r) { return r.Step === STEPS[4]; });
+      var W = widthOf(el), st = 54, gap = 16, lw = tw(steps.map(function (s) { return s.k; }), 500) + 16, cw = Math.max(80, W - lw - 56), max = steps[0].n || 1, H = steps.length * st + 26;
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img">';
+      steps.forEach(function (x, i) {
+        var y = i * st, w = Math.max(6, x.n / max * cw), cx = lw + cw / 2, bh = st - gap;
+        if (i > 0) { var p = steps[i - 1].n; s += '<text x="' + cx + '" y="' + (y - gap / 2 + 1) + '" dy=".35em" text-anchor="middle" style="font-size:10.5px">↓ ' + pct(p ? x.n / p : null) + ' of previous step</text>'; }
+        s += '<g class="hit" data-act="' + act(function () { openList(x.k + ' · ' + vn, 'Leads this quarter that reached ' + x.k, x.rows, 'lead'); }) + '"' + tipAttr([[x.k], ['Leads', int(x.n)], ['Share of MQLs', pct(x.n / max)], ['Click to see the leads']]) + '>';
+        s += '<text class="lb" x="' + (lw - 12) + '" y="' + (y + bh / 2) + '" dy=".35em" text-anchor="end">' + esc(x.k) + '</text>';
+        s += '<rect class="fbar bar" style="animation-delay:' + (i * 70) + 'ms;transform-origin:center" x="' + (cx - w / 2) + '" y="' + y + '" width="' + w + '" height="' + bh + '" rx="7" fill="var(--c0)" fill-opacity="' + (1 - i * 0.2) + '"/>';
+        s += '<text x="' + cx + '" y="' + (y + bh / 2) + '" dy=".35em" text-anchor="middle" style="font-weight:700;fill:' + (i < 2 ? '#fff' : 'var(--fg)') + '">' + int(x.n) + '</text>';
+        s += '<text class="vl" x="' + W + '" y="' + (y + bh / 2) + '" dy=".35em" text-anchor="end">' + pct(x.n / max) + '</text></g>';
+      });
+      s += '<text class="hit" data-act="' + act(function () { openList('Returned to nurture · ' + vn, 'Nurturing or Disqualified leads this quarter', nur, 'lead'); }) + '" x="' + lw + '" y="' + (H - 6) + '" style="font-size:12px;text-decoration:underline dotted">' + int(nur.length) + ' of ' + int(max) + ' MQLs returned to nurture (Nurturing or Disqualified)</text>';
+      el.innerHTML = s + '</svg>';
+    })();
+
+    // stages
+    (function () {
+      var el = $('stages');
+      var g = group(open, function (r) { return r.StageName; }).map(function (x) { return { stage: x.key, rows: x.rows, amt: sum(x.rows, function (r) { return r.Amount; }), wt: sum(x.rows, function (r) { return r.Weighted; }) }; });
+      g.sort(function (a, b) { return (S.stageOrder[a.stage] != null ? S.stageOrder[a.stage] : 99) - (S.stageOrder[b.stage] != null ? S.stageOrder[b.stage] : 99); });
+      if (!g.length) return empty(el, 'No open opportunities for this view.');
+      var W = widthOf(el), rh = 38, lw = Math.min(W * 0.4, tw(g.map(function (x) { return x.stage; }), 500) + 12), vw = tw(g.map(function (x) { return money(x.amt) + ' · ' + x.rows.length; })) + 14;
+      var max = Math.max.apply(null, g.map(function (x) { return x.amt; })) || 1, cw = Math.max(20, W - lw - vw), H = g.length * rh;
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img">';
+      g.forEach(function (x, i) {
+        var y = i * rh, w = Math.max(3, x.amt / max * cw), ww = x.wt > 0 ? Math.max(2, x.wt / max * cw) : 0;
+        var k = act(function () { S.stage = S.stage === x.stage ? null : x.stage; render(); });
+        acts[k].dbl = function () { openList(x.stage + ' · ' + vn, 'Open opportunities in this stage', x.rows.slice().sort(byAmt), 'opp'); };
+        s += '<g class="hit" data-act="' + k + '" style="opacity:' + (S.stage && S.stage !== x.stage ? 0.35 : 1) + '"' + tipAttr([[x.stage], ['Open amount', moneyFull(x.amt)], ['Weighted', moneyFull(x.wt)], ['Deals', int(x.rows.length)], ['Click to filter · double-click for list']]) + '>';
+        s += '<rect x="0" y="' + y + '" width="' + W + '" height="' + rh + '" fill="transparent"/>';
+        s += '<text class="lb" x="' + (lw - 10) + '" y="' + (y + rh / 2) + '" dy=".35em" text-anchor="end">' + esc(x.stage) + '</text>';
+        s += '<rect class="bar" style="animation-delay:' + (i * 45) + 'ms" x="' + lw + '" y="' + (y + 7) + '" width="' + w + '" height="' + (rh - 14) + '" rx="5" fill="var(--c1)"/>';
+        if (ww) s += '<rect class="bar" style="animation-delay:' + (i * 45 + 120) + 'ms" x="' + lw + '" y="' + (y + 7) + '" width="' + ww + '" height="' + (rh - 14) + '" rx="5" fill="var(--c0)"/>';
+        s += '<text class="vl" x="' + (lw + w + 7) + '" y="' + (y + rh / 2) + '" dy=".35em">' + money(x.amt) + ' · ' + x.rows.length + '</text></g>';
+      });
+      el.innerHTML = s + '</svg>';
+    })();
+
+    // regions
+    $('stepLegend').innerHTML = STEPS.map(function (s, i) { return '<span><i style="background:' + STEP_COLORS[i] + '"></i>' + esc(SHORT[s]) + '</span>'; }).join('');
+    $('regionSub').textContent = my ? 'My leads this quarter by region and current step, with my open pipeline on the right' : 'All regions this quarter by current lead step, with open pipeline on the right' + (v === 'All' ? '' : '; ' + v + ' highlighted');
+    (function () {
+      var LL = my ? L : S.leads, OO = (my ? O : S.opps).filter(function (r) { return !r.IsClosed; });
+      var rows = ['US', 'UK', 'India', 'Others'].map(function (reg) {
+        var lr = LL.filter(function (r) { return r.Region === reg; }), orr = OO.filter(function (r) { return r.Region === reg; });
+        var counts = {}; STEPS.forEach(function (s) { counts[s] = lr.filter(function (r) { return r.Step === s; }).length; });
+        return { label: reg, counts: counts, total: lr.length, extraVal: sum(orr, function (r) { return r.Amount; }), dim: (v === 'US' || v === 'UK') && reg !== v,
+          onSeg: function (st) { return function () { openList(reg + ' · ' + SHORT[st], 'Leads this quarter at this step', lr.filter(function (r) { return r.Step === st; }), 'lead'); }; },
+          onExtra: function () { openList(reg + ' open pipeline', 'Open opportunities in this region', orr.slice().sort(byAmt), 'opp'); } };
+      }).filter(function (r) { return r.total || r.extraVal; });
+      stacked($('regions'), rows, { extra: function (r) { return money(r.extraVal); }, empty: 'No leads or pipeline for this view.' });
+    })();
+
+    // closed
+    (function () {
+      var el = $('closed');
+      if (!closed.length) return empty(el, 'No opportunities closed this quarter for this view yet.');
+      var kind = function (r) { return r.IsWon ? 'Won' : r.StageName === 'Closed Lost' ? 'Lost' : r.StageName === 'Closed Dead' ? 'Dead' : 'Other closed'; };
+      var col = { 'Won': 'var(--ok)', 'Lost': 'var(--bad)', 'Dead': '#9aa3b2', 'Other closed': 'var(--warn)' };
+      var g = ['Won', 'Lost', 'Dead', 'Other closed'].map(function (k) { var rows = closed.filter(function (r) { return kind(r) === k; }); return { k: k, rows: rows }; });
+      var h = '<div class="closedbar">' + g.filter(function (x) { return x.rows.length; }).map(function (x) { return '<div style="width:' + (x.rows.length / closed.length * 100) + '%;background:' + col[x.k] + '"></div>'; }).join('') + '</div>';
+      g.forEach(function (x) {
+        if (!x.rows.length && x.k === 'Other closed') return;
+        h += '<div class="crow" data-act="' + act(function () { openList(x.k + ' this quarter · ' + vn, 'Opportunities closed this fiscal quarter', x.rows.slice().sort(byAmt), 'opp'); }) + '"><i style="background:' + col[x.k] + '"></i><span>' + x.k + '</span><span class="n">' + int(x.rows.length) + (x.rows.length === 1 ? ' deal' : ' deals') + '</span><span class="a">' + money(sum(x.rows, function (r) { return r.Amount; })) + '</span><span class="ch">›</span></div>';
+      });
+      el.innerHTML = h;
+    })();
+
+    // owners / partners / practices
+    function byKey(rows, keyFn, title) {
+      return group(rows, keyFn).map(function (x) {
+        var amt = sum(x.rows, function (r) { return r.Amount; });
+        return { label: x.key, value: amt, tip: [[x.key], ['Open amount', moneyFull(amt)], ['Deals', int(x.rows.length)], ['Click to see the deals']], act: act(function () { openList(x.key + ' · ' + title, 'Open opportunities, ' + vn, x.rows.slice().sort(byAmt), 'opp'); }) };
+      }).sort(function (a, b) { return b.value - a.value; });
+    }
+    if (v === 'US' || v === 'All') hbars($('owners'), byKey(open, function (r) { return r.Owner; }, 'hunter pipeline'), { fmt: money });
+    if (v === 'US') hbars($('partners'), byKey(open.filter(function (r) { return S.cp[r.Id.slice(0, 15)]; }), function (r) { return S.cp[r.Id.slice(0, 15)]; }, 'Client Partner pipeline'), { fmt: money, color: 'var(--c5)', empty: 'No open deals with a Pursuit for this view.' });
+    if (v === 'All') hbars($('practicesAll'), byKey(open, function (r) { return r.Practice; }, 'practice pipeline'), { fmt: money, color: 'var(--c2)' });
+    if (v === 'UK') {
+      hbars($('practices'), byKey(open, function (r) { return r.Practice; }, 'practice pipeline'), { fmt: money, color: 'var(--c2)' });
+      var srcRows = group(L, function (r) { return r.LeadSource; }).map(function (x) {
+        var counts = {}; STEPS.forEach(function (s) { counts[s] = x.rows.filter(function (r) { return r.Step === s; }).length; });
+        return { label: x.key, counts: counts, total: x.rows.length, onSeg: function (st) { return function () { openList(x.key + ' · ' + SHORT[st], 'UK leads this quarter from this source', x.rows.filter(function (r) { return r.Step === st; }), 'lead'); }; } };
+      }).sort(function (a, b) { return b.total - a.total; });
+      stacked($('sources'), srcRows, {});
+    }
+
+    // mine tables
+    function rowsHtml(list, cols, n, msg) {
+      if (!list.length) return '<tr><td colspan="' + n + '" class="empty">' + esc(msg) + '</td></tr>';
+      return list.slice(0, 15).map(function (r) { return '<tr data-url="' + esc(r.url) + '">' + cols(r) + '</tr>'; }).join('');
+    }
+    if (my) {
+      var wl = waiting.map(function (r) { return { r: r, d: daysSince(r.CreatedDate), url: LX('Lead', r.Id) }; }).sort(function (a, b) { return b.d - a.d; });
+      $('waiting').innerHTML = rowsHtml(wl, function (x) { return '<td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.r.Name) + '</a></td><td>' + esc(x.r.Company || '—') + '</td><td>' + esc(x.r.Status) + '</td><td>' + esc(x.r.Region) + '</td><td class="num"><span class="pill' + (x.d > 14 ? ' bad' : x.d > 5 ? ' warn' : '') + '">' + int(x.d) + '</span></td>'; }, 5, 'Nothing waiting. Every lead you own has moved past quality check.');
+      var sl = open.map(function (r) { return { r: r, d: daysSince(r.LastStage), url: LX('Opportunity', r.Id) }; }).filter(function (x) { return x.d >= 30; }).sort(function (a, b) { return b.d - a.d; });
+      $('stuck').innerHTML = rowsHtml(sl, function (x) { return '<td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.r.Name) + '</a></td><td>' + esc(x.r.StageName) + '</td><td class="num">' + money(x.r.Amount) + '</td><td class="num"><span class="pill ' + (x.d > 60 ? 'bad' : 'warn') + '">' + int(x.d) + '</span></td>'; }, 4, 'No stuck deals. Every open deal has moved stage in the last 30 days.');
+    }
+
+    // deals
+    var dl = open.filter(function (r) { return !S.stage || r.StageName === S.stage; }).sort(byAmt);
+    $('dealsSub').textContent = 'Largest open deals · ' + vn + (S.stage ? ' · stage: ' + S.stage : '') + ' · ' + int(dl.length) + ' total';
+    $('clearStage').hidden = !S.stage;
+    $('deals').innerHTML = rowsHtml(dl.map(function (r) { r.url = LX('Opportunity', r.Id); return r; }), function (r) { return '<td><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.Name) + '</a></td><td>' + esc(r.Account || '—') + '</td><td><span class="pill">' + esc(r.StageName) + '</span></td><td>' + esc(r.Region) + '</td><td>' + esc(r.Owner) + '</td><td>' + fmtDate(r.CloseDate) + '</td><td class="num">' + money(r.Amount) + '</td><td class="num">' + money(r.Weighted) + '</td>'; }, 8, 'No open deals for this selection.');
+    $('allDeals').onclick = function () { openList('Open deals · ' + vn + (S.stage ? ' · ' + S.stage : ''), 'Every open opportunity, largest first', dl, 'opp'); };
+  }
+
+  // ---------- tooltip ----------
+  var tip = $('tip');
+  function hideTip() { tip.style.opacity = 0; }
+  document.addEventListener('mousemove', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (!t || $('ov').classList.contains('on')) return hideTip();
+    var lines; try { lines = JSON.parse(t.getAttribute('data-tip')); } catch (x) { return hideTip(); }
+    tip.innerHTML = lines.map(function (l, i) { return l.length === 1 ? '<div class="' + (i === 0 ? 'h' : 'k') + '">' + esc(l[0]) + '</div>' : '<div><span class="k">' + esc(l[0]) + ': </span>' + esc(l[1]) + '</div>'; }).join('');
+    tip.style.opacity = 1;
+    var x = e.clientX + 14, y = e.clientY + 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > window.innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > window.innerHeight - 8) y = e.clientY - h - 14;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+
+  // ---------- events ----------
+  var clickTimer = null;
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]') || e.target === $('ov')) return closeModal();
+    var row = e.target.closest('tr[data-url]');
+    if (row && !e.target.closest('a')) { window.open(row.getAttribute('data-url'), '_blank', 'noopener'); return; }
+    var a = e.target.closest('[data-act]'); if (!a) return;
+    var fn = acts[a.getAttribute('data-act')]; if (!fn) return;
+    if (fn.dbl) { clearTimeout(clickTimer); clickTimer = setTimeout(fn, 220); } else fn();
+  });
+  document.addEventListener('dblclick', function (e) {
+    var a = e.target.closest('[data-act]'); if (!a) return;
+    var fn = acts[a.getAttribute('data-act')]; if (fn && fn.dbl) { clearTimeout(clickTimer); fn.dbl(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+  document.querySelectorAll('#tabs .tab').forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-view'); S.stage = null; try { localStorage.setItem('pdView', S.view); } catch (x) {} if (S.leads.length || S.opps.length) render(); else document.querySelectorAll('#tabs .tab').forEach(function (bb) { bb.classList.toggle('on', bb === b); }); }); });
+  $('clearStage').addEventListener('click', function () { S.stage = null; render(); });
+  $('refresh').addEventListener('click', function () { $('take').textContent = 'Refreshing…'; load(); });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!$('body').hidden) render(); }, 150); });
+
+  var h = (location.hash || '').replace('#', '').toLowerCase();
+  var saved = null; try { saved = localStorage.getItem('pdView'); } catch (x) {}
+  S.view = { us: 'US', uk: 'UK', all: 'All', mine: 'Mine' }[h] || saved || 'US';
+  document.querySelectorAll('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === S.view); });
+  load();
+})();
+//]]>
+</script>
+</body>
+</html>
+</apex:page>
