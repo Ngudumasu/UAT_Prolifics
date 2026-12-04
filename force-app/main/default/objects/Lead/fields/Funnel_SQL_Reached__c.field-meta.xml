@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Funnel_SQL_Reached__c</fullName>
+    <description>1 if the lead has reached SQL or later (SQL, Converted). Used for MQL-to-SQL and SQL-to-Opportunity conversion rates (US-062).</description>
+    <externalId>false</externalId>
+    <formula>IF(OR(IsConverted, ISPICKVAL(Status, &quot;SQL&quot;), ISPICKVAL(Status, &quot;Converted&quot;)), 1, 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Funnel SQL Reached</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
