@@ -39,6 +39,13 @@ button{font:inherit}
 .menu button:hover{background:#f3f3f3}
 .menu button.on{color:var(--brand);font-weight:600}
 .menu button.on::before{content:"\2713";position:absolute;left:13px}
+.spmenu{min-width:260px;max-height:360px;overflow-y:auto}
+.spmenu button{padding-left:32px}
+.reasn select{height:28px;font:inherit;font-size:12px;border:1px solid var(--line2);border-radius:4px;max-width:180px;background:#fff}
+.reasn{white-space:nowrap}
+.btn.sm{height:28px;padding:0 8px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:default}
+#tmsg{margin:10px 14px 0}
 .menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 .tabsbar{display:flex;gap:4px;padding:0 20px;border-top:1px solid var(--line)}
 .tab{appearance:none;border:0;background:none;padding:10px 14px 9px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -152,6 +159,10 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:
         <button class="btn" id="perBtn" title="Change period"><svg viewBox="0 0 16 16"><path d="M4 1h1.5v2h5V1H12v2h2v11H2V3h2zM3.5 6.5v6h9v-6z"/></svg><span id="perTxt">This quarter</span><svg viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6z"/></svg></button>
         <div class="menu" id="perMenu"></div>
       </div>
+      <div class="dd" id="spBox">
+        <button class="btn" id="spBtn" title="Filter by salesperson"><svg viewBox="0 0 16 16"><path d="M8 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2.5 14c0-3 2.5-4.5 5.5-4.5s5.5 1.5 5.5 4.5z"/></svg><span id="spTxt">All salespersons</span><svg viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6z"/></svg></button>
+        <div class="menu spmenu" id="spMenu"></div>
+      </div>
       <div class="grp" id="scope"><button class="btn" data-scope="period" title="Open deals with a close date in the selected period">Closing in period</button><button class="btn" data-scope="all" title="Every open deal, whatever its close date">All open</button></div>
       <button class="btn icon" id="refresh" title="Refresh"><svg viewBox="0 0 16 16"><path d="M13.6 2.4v4.1H9.5l1.6-1.6A4.3 4.3 0 0 0 3.8 7.2H2.3a5.8 5.8 0 0 1 9.9-3.4zM2.4 13.6V9.5h4.1l-1.6 1.6a4.3 4.3 0 0 0 7.3-2.3h1.5a5.8 5.8 0 0 1-9.9 3.4z"/></svg></button>
       <button class="btn icon" id="info" title="How the numbers are calculated"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm-.8 6v5h1.6V7zm.8-3a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></button>
@@ -162,6 +173,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:
     <button class="tab" data-view="UK">UK</button>
     <button class="tab" data-view="All">All regions</button>
     <button class="tab" data-view="Mine">My pipeline</button>
+    <button class="tab" data-view="Tasks">Tasks</button>
     <span class="meta" id="meta">Loading…</span>
   </div>
 </div>
@@ -171,6 +183,13 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:
   <div id="pnote" class="note" hidden="hidden"></div>
 
   <section class="panel kpis" id="kpis"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></section>
+
+  <section class="panel card" id="tasksPanel" hidden="hidden">
+    <div class="ch"><span class="ico" style="background:#ba0517"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm-.8 3v4.6l3.4 2 .8-1.3-2.6-1.6V4z"/></svg></span><h2>Tasks on leads and opportunities</h2><div class="grp" id="tf"><button class="btn" data-tf="all">All open</button><button class="btn" data-tf="overdue">Overdue only</button></div></div>
+    <div class="stats" id="taskStats"></div>
+    <div id="tmsg" class="note" hidden="hidden"></div>
+    <div class="cb"><p class="sub" id="tasksSub"></p><div class="tw"><table class="t"><thead id="tasksHead"></thead><tbody id="tasksBody"></tbody></table></div></div>
+  </section>
 
   <div id="body" hidden="hidden" style="display:flex;flex-direction:column;gap:12px">
     <div class="g12">
@@ -200,6 +219,10 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:
       <article class="panel card s6"><div class="ch"><span class="ico" style="background:#9050e9"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zm1 3.5h10l-1 7.5H4z"/></svg></span><h2>Campaign performance</h2><button class="btn icon" data-expand="campTable" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub" id="campSub"></p>
         <div class="tw"><table class="t"><thead><tr><th>Campaign</th><th class="num">Pipeline</th><th class="num">Won</th><th class="num">Cost</th><th class="num">ROI</th></tr></thead><tbody id="campTable"></tbody></table></div></div><div class="cf" id="campMore"></div></article>
     </div>
+    <div class="g12">
+      <article class="panel card s6"><div class="ch"><span class="ico" style="background:#a96404"><svg viewBox="0 0 16 16"><path d="M5 2h2.2v12H5zm3.8 0H11v12H8.8z"/></svg></span><h2>Idle deals · last 15 days</h2><button class="btn icon" data-expand="idle" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub" id="idleSub"></p><div class="tw"><table class="t"><thead><tr><th>Opportunity</th><th>Owner</th><th>Stage</th><th class="num">Amount</th><th class="num">Days idle</th></tr></thead><tbody id="idle"></tbody></table></div></div><div class="cf" id="idleMore"></div></article>
+      <article class="panel card s6"><div class="ch"><span class="ico" style="background:#2e844a"><svg viewBox="0 0 16 16"><path d="M4 1h1.5v2h5V1H12v2h2v11H2V3h2zM3.5 6.5v6h9v-6z"/></svg></span><h2>Closing in the next 60 days</h2><button class="btn icon" data-expand="next60" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub" id="next60Sub"></p><div class="tw"><table class="t"><thead><tr><th>Opportunity</th><th>Owner</th><th>Stage</th><th>Close date</th><th class="num">Amount</th></tr></thead><tbody id="next60"></tbody></table></div></div><div class="cf" id="next60More"></div></article>
+    </div>
     <article class="panel card">
       <div class="ch"><span class="ico" style="background:#fe9339"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zm0 4h12v2H2zm0 4h12v2H2z"/></svg></span><h2 id="dealsTtl">Open deals</h2><button class="btn" id="clearStage" hidden="hidden">Clear stage filter</button><button class="btn icon" data-expand="deals" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div>
       <div class="cb"><p class="sub" id="dealsSub"></p><div class="tw"><table class="t"><thead><tr><th>Opportunity</th><th>Account</th><th>Stage</th><th>Forecast</th><th>Region</th><th>Owner</th><th>Close date</th><th class="num">Prob.</th><th class="num">Amount</th><th class="num">Weighted</th></tr></thead><tbody id="deals"></tbody></table></div></div>
@@ -215,6 +238,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:
 <script type="text/javascript">
 sforce.connection.sessionId = '{!$Api.Session_ID}';
 window.PD_ME = '{!$User.Id}';
+window.PD_CAN_REASSIGN = {!$Permission.Pipeline_Task_Reassign};
 window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
 </script>
 <script type="text/javascript">
@@ -225,7 +249,7 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
   var SHORT = { '1. MQL': 'MQL', '2. Quality check': 'Quality check', '3. SQL': 'SQL', '4. Converted to Opportunity': 'Converted', '5. Returned to nurture': 'Nurture' };
   var STEP_COLORS = ['#0176d3', '#1ab9ff', '#9050e9', '#06a59a', '#c9c9c9'];
   var REACH = { 'MQL': STEPS, 'Quality check': [STEPS[1], STEPS[2], STEPS[3]], 'SQL': [STEPS[2], STEPS[3]], 'Converted': [STEPS[3]] };
-  var VIEW_NAME = { US: 'US', UK: 'UK', All: 'All regions', Mine: 'My pipeline' };
+  var VIEW_NAME = { US: 'US', UK: 'UK', All: 'All regions', Mine: 'My pipeline', Tasks: 'Tasks' };
   var FC_COLORS = { 'Closed Won': '#2e844a', 'Commit': '#0176d3', 'Best Case': '#1ab9ff', 'Pipeline': '#90d0fe', 'Omitted': '#c9c9c9' };
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var PERIODS = [
@@ -237,7 +261,9 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
   var ICON_EXPAND = '<svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg>';
   var ME = String(window.PD_ME || '').slice(0, 15);
   var FY = { start: 4, useStart: false };
-  var S = { view: 'US', period: 'TQ', scope: 'period', stage: null, leads: [], opps: [], cp: {}, stageOrder: {}, camp: {}, ind: {}, loadedAt: null };
+  var SALES = ['Joseph Coyle', 'Gunjan Goel', 'Thushara Nair', 'Robert Waddell', 'Sachin Vijay Khare', 'Virginia Lauren Hughes', 'Swati Dora', 'Sriharsha Kotekar Shridhara', 'US-UnAssigned -TBD', 'Jennifer Romano', 'Prameela Mukkavilli', 'Jonathan Sharland', 'Peter McCullagh', 'Faiz Ahmad', 'Debbie Marcet', 'Ajay Channapatna Madwesh', 'Ivan Noronha', 'Matthew Pickard', 'Taylor Ross', 'Mohammad Ahmed', 'Edward Farish', 'Vishal Vilasrao Jakkulwar', 'Samuel Nicholson', 'Paul Burdett', 'Anant Gupta', 'Jonathan Binks', 'Sarat Addanki'];
+  var CAN = window.PD_CAN_REASSIGN === true;
+  var S = { tasks: [], users: [], tf: 'all', sp: '', view: 'US', period: 'TQ', scope: 'period', stage: null, leads: [], opps: [], cp: {}, stageOrder: {}, camp: {}, ind: {}, loadedAt: null };
   var acts = {}, actN = 0, EXP = {}, stack = [];
 
   // ---------- helpers ----------
@@ -251,7 +277,8 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
   function amt(r) { return r.Amount; }
   function wt(r) { return r.Weighted; }
   function same(id) { return String(id || '').slice(0, 15) === ME; }
-  function inView(r, v) { return v === 'All' ? true : v === 'Mine' ? same(r.OwnerId) : r.Region === v; }
+  function spOK(r) { return !S.sp || r.Owner === S.sp; }
+  function inView(r, v) { return v === 'Mine' ? same(r.OwnerId) : spOK(r) && (v === 'All' ? true : r.Region === v); }
   function group(a, f) { var m = {}, order = []; a.forEach(function (r) { var k = f(r); if (!m[k]) { m[k] = []; order.push(k); } m[k].push(r); }); return order.map(function (k) { return { key: k, rows: m[k] }; }); }
   function fmtDate(s) { if (!s) return '—'; var d = new Date(String(s).slice(0, 10) + 'T00:00:00Z'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
   function daysSince(s) { return s ? Math.floor((Date.now() - new Date(s).getTime()) / 864e5) : 0; }
@@ -340,21 +367,25 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
     $('error').hidden = true; $('meta').textContent = 'Loading…';
     var Q = [
       query("SELECT Id, Name, Company, Status, LeadSource, Pipeline_Region__c, Pipeline_Funnel_Step__c, OwnerId, Owner.Name, CreatedDate, IsConverted FROM Lead WHERE CreatedDate = LAST_N_FISCAL_YEARS:2 OR CreatedDate = THIS_FISCAL_YEAR ORDER BY CreatedDate LIMIT 20000"),
-      query("SELECT Id, Name, AccountId, Account.Name, StageName, ForecastCategoryName, Amount, Probability, ExpectedRevenue, CloseDate, IsClosed, IsWon, Pipeline_Region__c, Practice__c, LeadSource, CampaignId, OwnerId, Owner.Name, LastStageChangeDate, CreatedDate FROM Opportunity WHERE IsClosed = false OR CloseDate = LAST_N_FISCAL_YEARS:2 OR CloseDate = THIS_FISCAL_YEAR OR CloseDate = NEXT_FISCAL_YEAR OR CreatedDate = LAST_N_FISCAL_YEARS:2 OR CreatedDate = THIS_FISCAL_YEAR ORDER BY Amount DESC NULLS LAST LIMIT 20000"),
+      query("SELECT Id, Name, AccountId, Account.Name, StageName, ForecastCategoryName, Amount, Probability, ExpectedRevenue, CloseDate, IsClosed, IsWon, Pipeline_Region__c, Practice__c, LeadSource, CampaignId, OwnerId, Owner.Name, LastStageChangeDate, LastActivityDate, CreatedDate FROM Opportunity WHERE IsClosed = false OR CloseDate = LAST_N_FISCAL_YEARS:2 OR CloseDate = THIS_FISCAL_YEAR OR CloseDate = NEXT_FISCAL_YEAR OR CreatedDate = LAST_N_FISCAL_YEARS:2 OR CreatedDate = THIS_FISCAL_YEAR ORDER BY Amount DESC NULLS LAST LIMIT 20000"),
       query("SELECT Opportunity__c, Client_Partner__r.Name FROM Pursuit__c WHERE Opportunity__c != null LIMIT 5000").catch(function () { return []; }),
       query("SELECT ApiName, SortOrder FROM OpportunityStage WHERE IsActive = true ORDER BY SortOrder").catch(function () { return []; }),
       query("SELECT FiscalYearStartMonth, UsesStartDateAsFiscalYearName FROM Organization").catch(function () { return []; }),
       query("SELECT Id, Name, Type, ActualCost, BudgetedCost FROM Campaign ORDER BY CreatedDate DESC LIMIT 2000").catch(function () { return []; }),
       query("SELECT Id, Industry FROM Account WHERE Id IN (SELECT AccountId FROM Opportunity) LIMIT 10000").catch(function () { return []; })
     ];
+    Q.push(query("SELECT Id, Subject, Status, Priority, ActivityDate, OwnerId, Owner.Name, WhatId, What.Name, What.Type, WhoId, Who.Name, Who.Type FROM Task WHERE IsClosed = false AND (What.Type = 'Opportunity' OR Who.Type = 'Lead') ORDER BY ActivityDate NULLS LAST LIMIT 5000").catch(function () { return []; }));
+    Q.push(query("SELECT Id, Name FROM User WHERE IsActive = true AND Name IN ('" + SALES.join("','") + "') ORDER BY Name").catch(function () { return []; }));
     return Promise.all(Q).then(function (res) {
       if (res[4][0]) { FY.start = +res[4][0].FiscalYearStartMonth || 1; FY.useStart = bool(res[4][0].UsesStartDateAsFiscalYearName); }
       S.leads = res[0].map(function (r) { return { Id: r.Id, Name: r.Name, Company: r.Company, Status: r.Status, LeadSource: r.LeadSource || 'Not set', Region: r.Pipeline_Region__c || 'Others', Step: r.Pipeline_Funnel_Step__c, OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name'), CreatedDate: r.CreatedDate, CK: dkey(r.CreatedDate), IsConverted: bool(r.IsConverted) }; });
-      S.opps = res[1].map(function (r) { return { Id: r.Id, Name: r.Name, AccountId: id15(r.AccountId), Account: rel(r, 'Account', 'Name'), StageName: r.StageName, Forecast: r.ForecastCategoryName || 'Not set', Amount: num(r.Amount), Weighted: num(r.ExpectedRevenue), Probability: num(r.Probability), CloseDate: dkey(r.CloseDate), IsClosed: bool(r.IsClosed), IsWon: bool(r.IsWon), Region: r.Pipeline_Region__c || 'Others', Practice: r.Practice__c || 'Not set', LeadSource: r.LeadSource || 'Not set', CampaignId: id15(r.CampaignId), OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name') || 'No owner', LastStage: r.LastStageChangeDate || r.CreatedDate, CK: dkey(r.CreatedDate) }; });
+      S.opps = res[1].map(function (r) { return { Id: r.Id, Name: r.Name, AccountId: id15(r.AccountId), Account: rel(r, 'Account', 'Name'), StageName: r.StageName, Forecast: r.ForecastCategoryName || 'Not set', Amount: num(r.Amount), Weighted: num(r.ExpectedRevenue), Probability: num(r.Probability), CloseDate: dkey(r.CloseDate), IsClosed: bool(r.IsClosed), IsWon: bool(r.IsWon), Region: r.Pipeline_Region__c || 'Others', Practice: r.Practice__c || 'Not set', LeadSource: r.LeadSource || 'Not set', CampaignId: id15(r.CampaignId), OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name') || 'No owner', LastStage: r.LastStageChangeDate || r.CreatedDate, LastAct: dkey(r.LastActivityDate), CK: dkey(r.CreatedDate) }; });
       S.cp = {}; res[2].forEach(function (p) { S.cp[id15(p.Opportunity__c)] = rel(p, 'Client_Partner__r', 'Name') || 'No Client Partner'; });
       S.stageOrder = {}; res[3].forEach(function (s) { S.stageOrder[s.ApiName] = +s.SortOrder; });
       S.camp = {}; res[5].forEach(function (c) { S.camp[id15(c.Id)] = { Name: c.Name, Type: c.Type, Cost: num(c.ActualCost), Budget: num(c.BudgetedCost) }; });
       S.ind = {}; res[6].forEach(function (a) { S.ind[id15(a.Id)] = a.Industry || 'Not set'; });
+      S.tasks = res[7].map(function (r) { var opp = rel(r, 'What', 'Type') === 'Opportunity'; return { Id: r.Id, Subject: r.Subject || '(no subject)', Status: r.Status || '—', Priority: r.Priority || '—', Due: dkey(r.ActivityDate), OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name') || 'No owner', RelType: opp ? 'Opportunity' : 'Lead', RelId: opp ? r.WhatId : r.WhoId, RelName: opp ? rel(r, 'What', 'Name') : rel(r, 'Who', 'Name') }; });
+      S.users = res[8].map(function (u) { return { Id: u.Id, Name: u.Name }; });
       S.loadedAt = new Date();
       $('body').hidden = false;
       buildMenu(); render();
@@ -502,8 +533,13 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
     document.querySelectorAll('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
     document.querySelectorAll('[data-views]').forEach(function (el) { el.hidden = el.getAttribute('data-views').split(' ').indexOf(v) < 0; });
     $('perTxt').textContent = PNAME[S.period] + ' · ' + R.name;
+    $('spTxt').textContent = S.sp || 'All salespersons'; $('spBox').hidden = v === 'Mine';
+    document.querySelectorAll('[data-sp]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sp') === S.sp); });
     $('meta').textContent = R.span + (S.loadedAt ? ' · Updated ' + S.loadedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
     var tkey = ymd(today());
+    var isT = v === 'Tasks';
+    $('tasksPanel').hidden = !isT; $('kpis').hidden = isT; $('body').hidden = isT; $('scope').hidden = isT; $('perBtn').parentNode.hidden = isT;
+    if (isT) { $('pnote').hidden = true; $('meta').textContent = S.loadedAt ? 'Updated ' + S.loadedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''; return renderTasks(); }
 
     var Lall = S.leads.filter(function (r) { return inView(r, v); });
     var Oall = S.opps.filter(function (r) { return inView(r, v); });
@@ -669,8 +705,8 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
     $('stepLegend').innerHTML = STEPS.map(function (s, i) { return '<span><i style="background:' + STEP_COLORS[i] + '"></i>' + esc(SHORT[s]) + '</span>'; }).join('');
     $('regionSub').textContent = 'Leads created ' + P + ' by step; ' + scopeTxt + ' on the right';
     (function () {
-      var LL = my ? L : S.leads.filter(function (r) { return inR(r.CK, R.S, R.E); });
-      var OO = (my ? Oall : S.opps).filter(function (r) { return !r.IsClosed && (S.scope === 'all' || inR(r.CloseDate, R.S, R.E)); });
+      var LL = my ? L : S.leads.filter(function (r) { return spOK(r) && inR(r.CK, R.S, R.E); });
+      var OO = (my ? Oall : S.opps.filter(spOK)).filter(function (r) { return !r.IsClosed && (S.scope === 'all' || inR(r.CloseDate, R.S, R.E)); });
       var rows = ['US', 'UK', 'India', 'Others'].map(function (reg) {
         var lr = LL.filter(function (r) { return r.Region === reg; }), orr = OO.filter(function (r) { return r.Region === reg; });
         var counts = {}; STEPS.forEach(function (s) { counts[s] = lr.filter(function (r) { return r.Step === s; }).length; });
@@ -750,6 +786,23 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
       EXP.stuck = function () { openList('Stuck deals', 'My open deals with no stage change for 30+ days', sl.map(function (x) { return x.r; }), 'opp'); };
     }
 
+    // idle deals and next 60 days
+    (function () {
+      var idle = openAll.map(function (r) { var t1 = r.LastAct ? new Date(r.LastAct).getTime() : 0, t2 = r.LastStage ? new Date(r.LastStage).getTime() : 0; return { r: r, d: Math.floor((Date.now() - Math.max(t1, t2)) / 864e5), url: LX('Opportunity', r.Id) }; }).filter(function (x) { return x.d >= 15; }).sort(function (a, b) { return b.r.Amount - a.r.Amount; });
+      $('idleSub').textContent = vn + ' · open deals with no activity or stage change for 15+ days · ' + int(idle.length) + ' deals · ' + money(sum(idle, function (x) { return x.r.Amount; }));
+      $('idle').innerHTML = rowsHtml(idle, function (x) { return '<td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.r.Name) + '</a></td><td>' + esc(x.r.Owner) + '</td><td>' + esc(x.r.StageName) + '</td><td class="num">' + money(x.r.Amount) + '</td><td class="num"><span class="pill ' + (x.d >= 30 ? 'bad' : 'warn') + '">' + int(x.d) + '</span></td>'; }, 5, 'No idle deals.', 6);
+      $('idleMore').innerHTML = idle.length > 6 ? '<button class="lnk" data-expand="idle">View all ' + int(idle.length) + ' idle deals</button>' : '';
+      $('idleMore').hidden = idle.length <= 6;
+      EXP.idle = function () { openList('Idle deals', vn + ' · open deals with no activity or stage change for 15+ days', idle.map(function (x) { return x.r; }), 'opp'); };
+      var in60 = ymd(addD(today(), 60));
+      var n60 = openAll.filter(function (r) { return r.CloseDate >= tkey && r.CloseDate < in60; }).sort(function (a, b) { return a.CloseDate < b.CloseDate ? -1 : a.CloseDate > b.CloseDate ? 1 : b.Amount - a.Amount; });
+      $('next60Sub').textContent = vn + ' · open deals with a close date in the next 60 days · ' + int(n60.length) + ' deals · ' + money(sum(n60, amt)) + ' · ' + money(sum(n60, wt)) + ' weighted';
+      $('next60').innerHTML = rowsHtml(n60.map(function (r) { r.url = LX('Opportunity', r.Id); return r; }), function (r) { return '<td><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.Name) + '</a></td><td>' + esc(r.Owner) + '</td><td>' + esc(r.StageName) + '</td><td>' + fmtDate(r.CloseDate) + '</td><td class="num">' + money(r.Amount) + '</td>'; }, 5, 'No deals closing in the next 60 days.', 6);
+      $('next60More').innerHTML = n60.length > 6 ? '<button class="lnk" data-expand="next60">View all ' + int(n60.length) + ' deals</button>' : '';
+      $('next60More').hidden = n60.length <= 6;
+      EXP.next60 = function () { openList('Closing in the next 60 days', vn + ' · open deals by close date', n60, 'opp'); };
+    })();
+
     // deals
     var dl = open.filter(function (r) { return !S.stage || r.StageName === S.stage; }).sort(byAmt);
     $('dealsTtl').textContent = 'Open deals' + (S.stage ? ' · ' + S.stage : '');
@@ -760,6 +813,46 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
     $('dealsMore').hidden = dl.length <= 10;
     EXP.deals = function () { openList('Open deals' + (S.stage ? ' · ' + S.stage : ''), vn + ' · ' + scopeTxt, dl, 'opp'); };
   }
+
+  // ---------- tasks ----------
+  function taskMsg(txt, bad) { var m = $('tmsg'); m.textContent = txt || ''; m.className = bad ? 'err' : 'note'; m.hidden = !txt; }
+  function renderTasks() {
+    var tkey = ymd(today()), t0 = today();
+    function isOd(r) { return !!r.Due && r.Due < tkey; }
+    document.querySelectorAll('[data-tf]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tf') === S.tf); });
+    var all = S.tasks.filter(spOK), od = all.filter(isOd);
+    var rows = (S.tf === 'overdue' ? od : all).slice().sort(function (a, b) { var ao = isOd(a) ? 0 : 1, bo = isOd(b) ? 0 : 1; if (ao !== bo) return ao - bo; var ad = a.Due || '9999', bd = b.Due || '9999'; return ad < bd ? -1 : ad > bd ? 1 : 0; });
+    $('taskStats').innerHTML = st('open tasks', int(all.length)) + st('overdue', int(od.length)) + st('owners with overdue tasks', int(group(od, function (r) { return r.Owner; }).length));
+    $('tasksSub').textContent = (S.sp || 'All salespersons') + ' · open tasks linked to a lead or opportunity · overdue first' + (CAN ? ' · you can change the owner of overdue tasks' : '');
+    var n = CAN ? 8 : 7;
+    $('tasksHead').innerHTML = '<tr><th>Subject</th><th>Related to</th><th>Owner</th><th>Status</th><th>Priority</th><th>Due date</th><th class="num">Days overdue</th>' + (CAN ? '<th>Change owner</th>' : '') + '</tr>';
+    if (!rows.length) { $('tasksBody').innerHTML = '<tr><td colspan="' + n + '" class="empty">No ' + (S.tf === 'overdue' ? 'overdue' : 'open') + ' tasks for this selection.</td></tr>'; return; }
+    var opts = '<option value="">Select new owner</option>' + S.users.map(function (u) { return '<option value="' + esc(u.Id) + '">' + esc(u.Name) + '</option>'; }).join('');
+    $('tasksBody').innerHTML = rows.slice(0, 300).map(function (r) {
+      var o = isOd(r), d = o ? Math.round((t0 - parseKey(r.Due)) / 864e5) : 0, url = LX('Task', r.Id);
+      return '<tr data-url="' + esc(url) + '"><td><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.Subject) + '</a></td>' +
+        '<td>' + (r.RelId ? '<a href="' + esc(LX(r.RelType, r.RelId)) + '" target="_blank" rel="noopener">' + esc(r.RelName || r.RelType) + '</a> <span class="sub">· ' + esc(r.RelType) + '</span>' : '—') + '</td>' +
+        '<td>' + esc(r.Owner) + '</td><td>' + esc(r.Status) + '</td><td>' + esc(r.Priority) + '</td>' +
+        '<td>' + (o ? '<span class="pill bad">' + fmtDate(r.Due) + '</span>' : fmtDate(r.Due)) + '</td>' +
+        '<td class="num">' + (o ? '<span class="pill ' + (d > 30 ? 'bad' : 'warn') + '">' + int(d) + '</span>' : '—') + '</td>' +
+        (CAN ? '<td class="reasn">' + (o ? '<select data-task="' + esc(r.Id) + '">' + opts + '</select> <button class="btn sm" data-reassign="' + esc(r.Id) + '" disabled="disabled">Reassign</button>' : '') + '</td>' : '') + '</tr>';
+    }).join('') + (rows.length > 300 ? '<tr><td colspan="' + n + '" class="empty">Showing the first 300 of ' + int(rows.length) + ' tasks. Pick a salesperson or Overdue only to narrow the list.</td></tr>' : '');
+  }
+  function reassign(btn) {
+    var id = btn.getAttribute('data-reassign'), sel = btn.parentNode.querySelector('select'), uid = sel ? sel.value : '';
+    var task = S.tasks.filter(function (r) { return r.Id === id; })[0], user = S.users.filter(function (u) { return u.Id === uid; })[0];
+    if (!CAN || !task || !user) return;
+    if (!(task.Due && task.Due < ymd(today()))) return taskMsg('Only overdue tasks can be reassigned.', true);
+    btn.disabled = true; btn.textContent = 'Saving';
+    var fail = function (e) { btn.disabled = false; btn.textContent = 'Reassign'; taskMsg('Could not reassign "' + task.Subject + '": ' + errText(e), true); };
+    var o = new sforce.SObject('Task'); o.Id = id; o.OwnerId = uid;
+    sforce.connection.update([o], { onSuccess: function (res) {
+      var r0 = res && res[0];
+      if (r0 && r0.getBoolean('success')) { var old = task.Owner; task.OwnerId = uid; task.Owner = user.Name; render(); taskMsg('"' + task.Subject + '" moved from ' + old + ' to ' + user.Name + '.'); }
+      else fail(r0 && r0.errors ? r0.errors : null);
+    }, onFailure: fail });
+  }
+  document.addEventListener('change', function (e) { var s = e.target; if (s && s.matches && s.matches('select[data-task]')) { var b = s.parentNode.querySelector('[data-reassign]'); if (b) b.disabled = !s.value; } });
 
   // ---------- tooltip ----------
   var tip = $('tip');
@@ -778,7 +871,7 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
 
   // ---------- events ----------
   var clickTimer = null;
-  function saveState() { try { localStorage.setItem('pdState3', JSON.stringify({ view: S.view, period: S.period, scope: S.scope })); } catch (x) {} }
+  function saveState() { try { localStorage.setItem('pdState3', JSON.stringify({ view: S.view, period: S.period, scope: S.scope, sp: S.sp })); } catch (x) {} }
   function rerender() { if (S.leads.length || S.opps.length) render(); }
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -787,7 +880,13 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
     if (t.closest('#perBtn')) { $('perMenu').classList.toggle('on'); return; }
     if (!t.closest('#perMenu')) closeMenu();
     var pb = t.closest('[data-period]'); if (pb) { S.period = pb.getAttribute('data-period'); S.stage = null; closeMenu(); saveState(); return rerender(); }
+    if (t.closest('#spBtn')) { $('spMenu').classList.toggle('on'); return; }
+    if (!t.closest('#spMenu')) $('spMenu').classList.remove('on');
+    var spb = t.closest('[data-sp]'); if (spb) { S.sp = spb.getAttribute('data-sp'); S.stage = null; $('spMenu').classList.remove('on'); saveState(); return rerender(); }
     var sb = t.closest('[data-scope]'); if (sb) { S.scope = sb.getAttribute('data-scope'); S.stage = null; saveState(); return rerender(); }
+    var tfb = t.closest('[data-tf]'); if (tfb) { S.tf = tfb.getAttribute('data-tf'); taskMsg(''); return rerender(); }
+    var rb = t.closest('[data-reassign]'); if (rb) return reassign(rb);
+    if (t.closest('td.reasn')) return;
     var xb = t.closest('[data-expand]'); if (xb) { var f = EXP[xb.getAttribute('data-expand')]; if (f) f(); return; }
     if (t.closest('#info')) return showInfo();
     var row = t.closest('tr[data-url]');
@@ -800,7 +899,7 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
     var a = e.target.closest('[data-act]'); if (!a) return;
     var fn = acts[a.getAttribute('data-act')]; if (fn && fn.dbl) { clearTimeout(clickTimer); fn.dbl(); }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('perMenu').classList.contains('on')) closeMenu(); else closeModal(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('spMenu').classList.contains('on')) $('spMenu').classList.remove('on'); else if ($('perMenu').classList.contains('on')) closeMenu(); else closeModal(); } });
   document.querySelectorAll('#tabs .tab').forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-view'); S.stage = null; saveState(); if (S.leads.length || S.opps.length) render(); else document.querySelectorAll('#tabs .tab').forEach(function (bb) { bb.classList.toggle('on', bb === b); }); }); });
   $('clearStage').addEventListener('click', function () { S.stage = null; render(); });
   $('refresh').addEventListener('click', function () { load(); });
@@ -808,10 +907,12 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
 
   var saved = {}; try { saved = JSON.parse(localStorage.getItem('pdState3') || '{}') || {}; } catch (x) {}
   var h = (location.hash || '').replace('#', '').toLowerCase();
-  S.view = { us: 'US', uk: 'UK', all: 'All', mine: 'Mine' }[h] || saved.view || 'US';
+  S.view = { us: 'US', uk: 'UK', all: 'All', mine: 'Mine', tasks: 'Tasks' }[h] || saved.view || 'US';
   S.period = PNAME[saved.period] ? saved.period : 'TQ'; S.scope = saved.scope === 'all' ? 'all' : 'period';
   document.querySelectorAll('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === S.view); });
   document.querySelectorAll('[data-scope]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-scope') === S.scope); });
+  S.sp = SALES.indexOf(saved.sp) >= 0 ? saved.sp : '';
+  $('spMenu').innerHTML = ['<button data-sp="">All salespersons</button><hr/>'].concat(SALES.slice().sort().map(function (n) { return '<button data-sp="' + esc(n) + '">' + esc(n) + '</button>'; })).join('');
   buildMenu();
   $('perTxt').textContent = PNAME[S.period];
   load();
