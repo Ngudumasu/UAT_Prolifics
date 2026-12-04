@@ -1,13 +1,13 @@
 /**
  * Pursuit automation (Pursuit in Salesforce design, Option B).
- *  - Opportunity reaches Qualification  -> create a Pursuit (account, owner copied over)
+ *  - Opportunity reaches Qualified      -> create a Pursuit (account, owner copied over)
  *  - Opportunity Closed Won             -> Pursuit to Won/Handover, stamp Handover Date, notify Delivery Partner
  *  - Opportunity Closed Lost            -> Pursuit to Closed, Outcome = Lost
  *  - Pursuit Member added               -> email the FD contact with pursuit details, log a Task on the Pursuit
  */
 public without sharing class PursuitService {
 
-    public static final String TRIGGER_STAGE = 'Qualification';
+    public static final String TRIGGER_STAGE = 'Qualified';
     public static Boolean sendEmails = true;
 
     // ---------- Opportunity ----------
