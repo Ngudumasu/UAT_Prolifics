@@ -71,16 +71,6 @@
                 <value>IBM/VAD Lead Pass</value>
             </criteriaItems>
         </ruleEntry>
-        <ruleEntry>
-            <assignedTo>seth.pickett@prolifics.com</assignedTo>
-            <assignedToType>User</assignedToType>
-            <criteriaItems>
-                <field>Campaign.Type</field>
-                <operation>equals</operation>
-                <value>Seminar - IBM Event,Telemarketing,Trade Show / Conference,Webinar - Live</value>
-            </criteriaItems>
-            <template>Administration/LeadsNewassignmentnotification</template>
-        </ruleEntry>
     </assignmentRule>
     <assignmentRule>
         <fullName>Marketing lead Assignment</fullName>
