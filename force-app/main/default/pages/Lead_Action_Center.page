@@ -6,181 +6,264 @@
 <title>Lead Action Center</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&amp;family=Red+Hat+Text:wght@400;500;600;700&amp;display=swap"/>
 <style>
-:root{--bg:#fbfcfe;--band:#0b1f4b;--band2:#13306e;--panel:#f3f5fa;--card:#ffffff;--ink:#101a33;--muted:#566079;--line:#dfe3ee;--hot:#e0115f;--act:#2457e6;--cold:#3f7a8f;--ok:#137a4b;--sun:#ffb020;--chipbg:#fff4f8;--chipln:#f6c9d9;--chipink:#a50d47}
+/* ===== Palette: change these to re-theme the page ===== */
+:root{
+  --page:#f5f7fb;--card:#ffffff;--ink:#0f172a;--muted:#5b6475;--line:#e2e8f0;--soft:#f1f5f9;
+  --accent:#0e7490;--accent-soft:#e6f4f7;--accent-tint:#cfeaf0;          /* Sales view: teal */
+  --ready:#047857;--ready-soft:#e7f6ef;--act:#b45309;--act-soft:#fdf3e6;--cold:#475569;--cold-soft:#eef2f6;
+  --good:#047857;--bad:#b91c1c;--series-b:#f59e0b;--sun:#f59e0b
+}
+body.v-marketing{--accent:#6d28d9;--accent-soft:#f3eefe;--accent-tint:#e2d6fb}   /* Marketing view: violet */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 'Red Hat Text',Arial,sans-serif;overflow-x:hidden}
-h1,h2,h3{font-family:'Red Hat Display',Arial,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
-button,select{font:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #6f95ff;outline-offset:2px}
-.band{padding:clamp(22px,3vw,40px) max(4vw,16px)}
-.top{background:radial-gradient(120% 140% at 100% 0%,var(--band2) 0%,var(--band) 55%);color:#f2f5fc}
-.wrap{max-width:1240px;margin:0 auto}
-.bar{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;margin-bottom:20px}
+body{background:var(--page);color:var(--ink);font:15px/1.5 'Red Hat Text',Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:'Red Hat Display',Arial,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.15}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent-tint);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto}
+.band{padding:clamp(18px,2.4vw,30px) max(3vw,16px)}
+.top{background:linear-gradient(160deg,var(--accent-soft) 0%,var(--card) 60%);border-bottom:1px solid var(--line);transition:background .3s}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 .hello{display:flex;gap:12px;align-items:center}
-.avatar{width:44px;height:44px;border-radius:50%;background:var(--hot);color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(224,17,95,.25);flex:none}
-.greet{margin:0;font-size:17px;font-weight:700;color:#fff}
-.date{margin:0;font-size:13px;color:#b9c4e4}
-.ctrls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.brief-btn{display:flex;gap:8px;align-items:center;background:rgba(255,176,32,.18);border:1px solid rgba(255,176,32,.55);color:#ffe2a8;border-radius:999px;padding:0 14px;min-height:38px;font-weight:600;font-size:14px}
-.brief-btn:hover{background:rgba(255,176,32,.3)}
-.seg{display:flex;background:rgba(255,255,255,.1);border-radius:999px;padding:4px}
-.seg button{background:none;border:0;color:#dfe6f7;padding:6px 14px;border-radius:999px;min-height:32px;font-weight:600;font-size:14px}
-.seg button[aria-pressed=true]{background:#fff;color:#0b1f4b}
-.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px 44px;align-items:end}
-.head h1{font-size:clamp(30px,4vw,46px);font-weight:800;color:#fff}
-.wins{margin:12px 0 0;display:inline-block;font-size:14px;color:#d7f5e6;background:rgba(46,204,138,.16);border:1px solid rgba(46,204,138,.35);padding:4px 12px;border-radius:999px}
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;animation:rise .5s ease-out both}
-.fig b{display:block;font-family:'Red Hat Display',Arial,sans-serif;font-size:clamp(30px,3.4vw,40px);line-height:1;color:#fff;animation:num .7s cubic-bezier(.2,1.4,.4,1) both}
-.fig span{font-size:14px;color:#c3cce6}
-.fig.hot{background:linear-gradient(135deg,rgba(224,17,95,.45),rgba(224,17,95,.15));border-color:rgba(255,92,151,.5)}
-.funnel{margin-top:24px}
-.funnel h2{font-size:14px;font-weight:600;color:#c3cce6;font-family:'Red Hat Text',Arial,sans-serif;letter-spacing:0;margin-bottom:8px}
-.strip{display:flex;gap:4px;height:54px;overflow-x:auto}
-.seg2{background:rgba(255,255,255,.12);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;flex-basis:0;min-width:92px;transition:flex-grow .6s}
-.seg2 b{font-family:'Red Hat Display',Arial,sans-serif;font-size:20px;color:#fff;line-height:1}
-.seg2 span{font-size:13px;color:#c3cce6;white-space:nowrap}
-.seg2.opp{background:var(--hot)}
-.seg2.opp span{color:#fff}
-.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 18px;font-size:13px;color:#c3cce6}
-.status b{color:#fff}
-.dot-live{width:9px;height:9px;border-radius:50%;flex:none;background:#2ecc8a;box-shadow:0 0 0 4px rgba(46,204,138,.25)}
-.mini{margin-left:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:4px 12px;min-height:30px;font-size:13px;font-weight:600}
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
-.lane{background:var(--panel);border-radius:16px;padding:14px;border-top:4px solid var(--lc)}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px var(--accent-tint);flex:none;transition:background .3s}
+.greet{margin:0;font-size:17px;font-weight:700}
+.date{margin:0;font-size:13px;color:var(--muted)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brief-btn{display:flex;gap:8px;align-items:center;background:#fff8eb;border:1px solid #f6d79b;color:#8a4b06;border-radius:999px;padding:0 14px;min-height:38px;font-weight:600;font-size:14px}
+.brief-btn:hover{background:#fdeccc}
+.icon-btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:38px;font-weight:600;font-size:13px;color:var(--muted)}
+.icon-btn:hover{border-color:var(--accent);color:var(--ink)}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:var(--muted)}
+.status b{color:var(--ink)}
+.dot-live{width:9px;height:9px;border-radius:50%;flex:none;background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.2)}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 18px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{display:flex;gap:6px;align-items:center;background:none;border:0;color:var(--muted);padding:0 14px;border-radius:999px;min-height:34px;font-weight:600;font-size:14px;transition:background .2s,color .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.seg.main button{padding:0 18px;font-size:14.5px}
+.head{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.kicker{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.head h1{font-size:clamp(26px,3.2vw,38px);font-weight:800}
+.wins{margin:10px 0 0;display:inline-block;font-size:13px;color:var(--ready);background:var(--ready-soft);border:1px solid #bfe5d2;padding:3px 12px;border-radius:999px;font-weight:600}
+.range{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.range b{display:block;font-size:14px}
+.range span{display:block;font-size:12.5px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:18px;transition:opacity .2s}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:108px;display:flex;flex-direction:column;gap:4px;animation:rise .4s ease-out both}
+.kpi.lead{border-color:var(--accent-tint);box-shadow:inset 0 3px 0 var(--accent)}
+.kpi .lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.kpi b{font-family:'Red Hat Display',Arial,sans-serif;font-size:30px;line-height:1.05;font-weight:800}
+.delta{font-size:12px;font-weight:600;margin-top:auto}
+.delta.good{color:var(--good)}.delta.bad{color:var(--bad)}.delta.flat{color:var(--muted);font-weight:500}
+.hls{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.hl{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.hl.good{border-color:#bfe5d2;background:var(--ready-soft);color:#065f46}
+.hl.bad{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+.analytics{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.ph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
+.ph h3{font-size:16px;font-weight:800}
+.ph p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ka{background:var(--accent)}.kb{background:var(--series-b)}
+.chart{position:relative;display:flex;gap:4px;height:190px;padding-top:6px;border-bottom:1px solid var(--line)}
+.col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:8px;padding:0 1px}
+.col:hover{background:var(--soft)}
+.col.now{background:var(--accent-soft)}
+.col .bars{flex:1;width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center}
+.col .bars div{width:42%;max-width:18px;min-height:2px;border-radius:4px 4px 0 0;transition:height .5s}
+.col.future .bars div{opacity:.25}
+.col span{font-size:11px;color:var(--muted);height:16px;line-height:16px;white-space:nowrap}
+.col.now span{color:var(--accent);font-weight:800}
+.chart-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-size:13px;color:var(--muted);pointer-events:none}
+.fun{display:flex;flex-direction:column;gap:7px}
+.fr{display:grid;grid-template-columns:6.8em minmax(0,1fr) 2.6em;column-gap:10px;align-items:center;font-size:13.5px}
+.fr .n{font-weight:600}
+.track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.track div{height:100%;background:var(--accent);border-radius:6px;transition:width .5s}
+.track div.win{background:var(--ready)}
+.fr b{text-align:right}
+.fr small{grid-column:2/4;font-size:11.5px;color:var(--muted);line-height:1.2}
+.rank-list{display:flex;flex-direction:column;gap:10px}
+.rr .top{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+.rr .top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr .track{height:8px;margin:4px 0 2px}
+.rr small{font-size:12px;color:var(--muted)}
+.panel-empty{margin:18px 0;font-size:13px;color:var(--muted);text-align:center}
+.workhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 16px;margin-bottom:10px}
+.workhead h2{font-size:20px;font-weight:800}
+.workhead p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.workmeta{font-size:13px;font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.strip{display:flex;gap:4px;height:52px;overflow-x:auto;margin-bottom:16px}
+.stg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;flex-basis:0;min-width:92px;transition:flex-grow .6s}
+.stg b{font-family:'Red Hat Display',Arial,sans-serif;font-size:19px;line-height:1}
+.stg span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.stg.opp{background:var(--ready);border-color:var(--ready)}
+.stg.opp b,.stg.opp span{color:#fff}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.lane{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;border-top:4px solid var(--lc)}
 .lane header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 6px}
-.lane h2{font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
-.lane h2 i{width:11px;height:11px;border-radius:50%;flex:none;background:var(--lc)}
-.lane .cnt{font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--muted)}
-.lane .why{font-size:14px;color:var(--muted);margin:0 4px 12px}
+.lane h2{font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px}
+.lane h2 i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--lc)}
+.lane .cnt{font-size:12.5px;font-weight:700;background:var(--soft);border-radius:999px;padding:1px 10px;color:var(--muted)}
+.lane .why{font-size:13.5px;color:var(--muted);margin:0 4px 12px}
 .cards{display:flex;flex-direction:column;gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;transition:transform .2s,box-shadow .2s;animation:rise .45s ease-out both}
-.card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,31,75,.10)}
+.card{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:transform .2s,box-shadow .2s,background .2s;animation:rise .4s ease-out both}
+.card:hover{transform:translateY(-2px);background:#fff;box-shadow:0 8px 18px rgba(15,23,42,.08)}
 .ct{display:flex;justify-content:space-between;gap:8px;align-items:start}
-.ct b{font-size:16px}
-.ct small{color:var(--muted);font-size:14px;display:block}
-.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--panel);white-space:nowrap;color:var(--muted)}
-.reason{margin:10px 0 0;font-size:14px;display:flex;gap:8px;align-items:start}
-.reason i{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{font-size:13px;padding:1px 8px;border-radius:6px;background:var(--chipbg);border:1px solid var(--chipln);color:var(--chipink)}
-.cta{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
-.meta{font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border-radius:6px;padding:2px 8px}
+.ct b{font-size:15.5px}
+.ct small{color:var(--muted);font-size:13px;display:block}
+.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
+.reason{margin:8px 0 0;font-size:13.5px;display:flex;gap:8px;align-items:start}
+.reason i{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;padding:1px 8px;border-radius:6px;background:var(--act-soft);border:1px solid #f3d4a8;color:#92400e}
+.cta{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
+.meta{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
 .acts{display:flex;gap:8px;margin-left:auto}
-.btn{border:0;border-radius:9px;padding:10px 14px;min-height:44px;font-weight:700;font-size:14px;color:#fff;background:var(--act);display:inline-flex;align-items:center;text-decoration:none}
+.btn{border:0;border-radius:9px;padding:9px 13px;min-height:40px;font-weight:700;font-size:13.5px;color:#fff;background:var(--act);display:inline-flex;align-items:center;text-decoration:none}
 .btn:hover{filter:brightness(1.08)}
-.btn.hot{background:var(--hot)}
-.btn.cold{background:var(--cold)}
-.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
-.more{margin-top:10px;width:100%;min-height:44px;border:1px dashed var(--line);border-radius:10px;background:var(--card);color:var(--act);font-weight:700;font-size:14px}
-.empty{padding:18px;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--ok);font-size:14px;font-weight:600;border:1px dashed rgba(19,122,75,.4);background:rgba(19,122,75,.06);border-radius:12px}
-.note{color:var(--muted);font-size:14px;margin:14px 0 0}
-.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px 16px;font-size:14px;margin-bottom:16px}
+.btn.ready{background:var(--ready)}.btn.cold{background:var(--cold)}.btn.primary{background:var(--accent)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.more{margin-top:10px;width:100%;min-height:40px;border:1px dashed #cbd5e1;border-radius:10px;background:#fff;color:var(--accent);font-weight:700;font-size:13.5px}
+.empty{padding:18px;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--ready);font-size:14px;font-weight:600;border:1px dashed #bfe5d2;background:var(--ready-soft);border-radius:12px}
+.note{color:var(--muted);font-size:13.5px;margin:14px 0 0}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:14px}
 details.foot{font-size:13px;color:var(--muted);margin-top:22px}
 details.foot summary{cursor:pointer;font-weight:600}
 details.foot ul{margin:8px 0 0;padding-left:18px;line-height:1.7}
-.overlay{position:fixed;inset:0;background:rgba(7,15,38,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
 .overlay.on{display:flex;animation:fade .25s ease-out both}
-.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1}
-.brief{position:relative;width:min(660px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--card);border-radius:22px;padding:26px 26px 20px;box-shadow:0 24px 60px rgba(7,15,38,.35);animation:jumble .85s cubic-bezier(.2,.9,.3,1.2) both}
+.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:20px;line-height:1}
+.brief{position:relative;width:min(660px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;border-radius:20px;padding:26px 26px 20px;box-shadow:0 24px 60px rgba(15,23,42,.25);animation:pop .4s cubic-bezier(.2,1.1,.4,1) both}
 .brief-top{display:flex;gap:18px;align-items:center;padding-right:48px}
-.sunb{width:64px;height:64px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,var(--sun));box-shadow:0 0 0 8px rgba(255,176,32,.18)}
-.kicker{margin:0;font-size:13px;font-weight:700;color:var(--hot)}
-.brief h2{font-size:28px;font-weight:800;margin:2px 0 4px}
+.sunb{width:60px;height:60px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,var(--sun));box-shadow:0 0 0 8px rgba(245,158,11,.15)}
+.bkicker{margin:0;font-size:13px;font-weight:700;color:var(--accent)}
+.brief h2{font-size:27px;font-weight:800;margin:2px 0 4px}
 .bline{margin:0;font-size:15px;color:var(--muted)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 6px}
-.tile{border-radius:16px;padding:14px;color:#fff;display:flex;flex-direction:column;animation:bounce .7s cubic-bezier(.3,1.6,.5,1) both}
-.tile b{font-family:'Red Hat Display',Arial,sans-serif;font-size:36px;line-height:1.05}
+.tile{border-radius:14px;padding:14px;color:#fff;display:flex;flex-direction:column;animation:rise .5s ease-out both}
+.tile b{font-family:'Red Hat Display',Arial,sans-serif;font-size:34px;line-height:1.05}
 .tile span{font-size:13px;opacity:.92}
-.tile.t-hot{background:linear-gradient(140deg,#ff3d84,var(--hot))}
-.tile.t-act{background:linear-gradient(140deg,#4d7dff,#2457e6)}
-.tile.t-cold{background:linear-gradient(140deg,#5d9bb0,#3f7a8f)}
+.tile.t-ready{background:linear-gradient(140deg,#059669,var(--ready))}
+.tile.t-act{background:linear-gradient(140deg,#d97706,var(--act))}
+.tile.t-cold{background:linear-gradient(140deg,#64748b,var(--cold))}
 .bsub{margin:16px 0 8px;font-size:14px;font-weight:800}
 .top3{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.top3 li{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 12px}
-.rank{width:30px;height:30px;flex:none;border-radius:50%;background:#0b1f4b;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.top3 li{display:flex;gap:12px;align-items:center;background:var(--page);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rank{width:28px;height:28px;flex:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .ttext{flex:1}
 .ttext b{display:block;font-size:15px}
 .ttext small{display:block;font-size:13px;color:var(--muted)}
 .bfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.bwins{font-size:14px;color:var(--ok);font-weight:600}
-.allclear{margin:16px 0 0;padding:16px;border-radius:12px;background:rgba(19,122,75,.1);color:var(--ok);font-weight:600;text-align:center}
-.sheet{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--card);border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(7,15,38,.35);animation:pop .35s cubic-bezier(.2,1.2,.4,1) both}
-.sheet h2{font-size:26px;padding-right:48px}
+.bwins{font-size:14px;color:var(--ready);font-weight:600}
+.allclear{margin:16px 0 0;padding:16px;border-radius:12px;background:var(--ready-soft);color:var(--ready);font-weight:600;text-align:center}
+.sheet{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,.25);animation:pop .35s cubic-bezier(.2,1.2,.4,1) both}
+.sheet h2{font-size:25px;padding-right:48px}
 .sheet .sub{color:var(--muted);margin:4px 0 16px;font-size:14px}
-.sheet h3{font-size:16px;margin:20px 0 10px}
+.sheet h3{font-size:15px;margin:20px 0 10px}
 .trail{display:flex;flex-direction:column;gap:6px}
 .tr{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
-.tr .t{height:12px;border-radius:6px;background:var(--act)}
+.tr .t{height:10px;border-radius:5px;background:var(--accent)}
 .tr .d{text-align:right;white-space:nowrap;color:var(--muted)}
-.gate{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+.gate{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14.5px}
 .gate li{display:flex;gap:10px;align-items:center}
-.gate .ok{color:var(--ok);font-weight:700}
-.gate .no{color:var(--hot);font-weight:700}
-.task{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:8px 0;border-bottom:1px solid var(--line)}
-.task .late{color:var(--hot);font-weight:600;white-space:nowrap}
+.gate .ok{color:var(--good);font-weight:700}
+.gate .no{color:var(--bad);font-weight:700}
+.task{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;padding:8px 0;border-bottom:1px solid var(--line)}
+.task .late{color:var(--bad);font-weight:600;white-space:nowrap}
 .task .due{color:var(--muted);white-space:nowrap}
 .sheet-acts{margin-top:22px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #confirmO{z-index:46}
 .confirm{width:min(480px,100%)}
-.cerr{color:var(--hot);font-size:14px;margin:8px 0 0;min-height:1em}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b1f4b;color:#fff;border-radius:12px;padding:14px 16px;display:none;gap:14px;align-items:center;max-width:min(560px,calc(100% - 32px));z-index:50;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.cerr{color:var(--bad);font-size:14px;margin:8px 0 0;min-height:1em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:12px;padding:14px 16px;display:none;gap:14px;align-items:center;max-width:min(560px,calc(100% - 32px));z-index:50;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast.on{display:flex;animation:pop .3s ease-out both}
-.toast small{display:block;color:#b8c3e3;font-size:13px}
-.sk{height:160px;border-radius:16px;background:linear-gradient(90deg,#eceef2 0,#f6f7f9 50%,#eceef2 100%);background-size:200% 100%;animation:sh 1.2s infinite}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.toast small{display:block;color:#cbd5e1;font-size:13px}
+.sk{height:108px;border-radius:14px;background:linear-gradient(90deg,#eceef2 0,#f6f7f9 50%,#eceef2 100%);background-size:200% 100%;animation:sh 1.2s infinite}
+.sk.tall{height:160px}
+.dim{opacity:.5}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @keyframes fade{from{opacity:0}}
-@keyframes num{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
-@keyframes pop{from{opacity:0;transform:scale(.92)}}
-@keyframes jumble{0%{opacity:0;transform:translateY(40px) scale(.6) rotate(-8deg)}45%{opacity:1;transform:translateY(-6px) scale(1.06) rotate(3deg)}62%{transform:translateY(2px) scale(.97) rotate(-2deg)}78%{transform:scale(1.02) rotate(1deg)}100%{transform:none}}
-@keyframes bounce{0%{opacity:0;transform:translateY(26px) scale(.7) rotate(-4deg)}60%{opacity:1;transform:translateY(-6px) scale(1.07) rotate(2deg)}100%{transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
 @keyframes sh{to{background-position:-200% 0}}
-@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}.brief-top{flex-direction:column;align-items:flex-start;padding-right:0}}
+@media(max-width:1150px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.board,.analytics{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:minmax(0,1fr)}.brief-top{flex-direction:column;align-items:flex-start;padding-right:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="v-sales">
 <section class="band top">
 <div class="wrap">
 <div class="bar">
 <div class="hello"><span class="avatar" id="avatar" aria-hidden="true">·</span><div><p class="greet" id="greet">Good morning</p><p class="date" id="date">Prolifics · Lead Action Center</p></div></div>
-<div class="ctrls">
+<div class="tools">
 <button class="brief-btn" id="openBrief">☀ Today’s briefing</button>
+<button class="icon-btn" id="refresh" title="Reload from Salesforce">↻ Refresh</button>
+</div>
+</div>
+<div class="status" id="status" role="status"><span class="dot-live"></span>Loading from Salesforce…</div>
+
+<div class="ctrls">
+<div class="seg main" role="group" aria-label="View">
+<button aria-pressed="true" data-view="Sales">Sales</button>
+<button aria-pressed="false" data-view="Marketing">Marketing</button>
+</div>
+<div class="seg" role="group" aria-label="Period">
+<button aria-pressed="true" data-period="Day">Daily</button>
+<button aria-pressed="false" data-period="Month">Monthly</button>
+<button aria-pressed="false" data-period="Quarter">Quarterly</button>
+<button aria-pressed="false" data-period="Year">Yearly</button>
+</div>
+<div class="seg" role="group" aria-label="Whose leads">
+<button aria-pressed="true" data-scope="Mine">My leads</button>
+<button aria-pressed="false" data-scope="Team">Team</button>
+</div>
 <div class="seg" role="group" aria-label="Region">
 <button aria-pressed="true" data-r="All">All</button>
 <button aria-pressed="false" data-r="US">US</button>
 <button aria-pressed="false" data-r="UK">UK</button>
 </div>
 </div>
-</div>
-<div class="status" id="status" role="status"><span class="dot-live"></span>Loading your leads from Salesforce…</div>
+
 <div class="head">
 <div>
-<h1 id="finding">Your leads for today</h1>
+<p class="kicker" id="kicker">My sales performance</p>
+<h1 id="finding">Your leads at a glance</h1>
 <p class="wins" id="wins"></p>
 </div>
-<div class="figs" id="figs"></div>
+<div class="range" id="range"><b>Today</b><span></span></div>
 </div>
-<div class="funnel">
-<h2>My open leads by stage</h2>
-<div class="strip" id="strip"></div>
+<div class="kpis" id="kpis"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+<ul class="hls" id="hls"></ul>
 </div>
+</section>
+
+<section class="band" style="padding-bottom:0">
+<div class="wrap">
+<div id="error" class="err" style="display:none"></div>
+<div class="analytics" id="analytics"><div class="sk tall"></div><div class="sk tall"></div></div>
 </div>
 </section>
 
 <section class="band">
 <div class="wrap">
-<div id="error" class="err" style="display:none"></div>
-<div class="board" id="board"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+<div class="workhead"><div><h2 id="workTitle">Your leads that need you</h2><p id="workSub">Leads you own, sorted by what to do next.</p></div><span class="workmeta" id="workMeta"></span></div>
+<div class="strip" id="strip" aria-label="Open leads by stage"></div>
+<div class="board" id="board"><div class="sk tall"></div><div class="sk tall"></div><div class="sk tall"></div></div>
 <details class="foot">
-<summary>How the lanes are worked out</summary>
+<summary>How the numbers are worked out</summary>
 <ul>
-<li><b>Ready to convert</b>: the lead is at SQL or Opportunity, budget, authority, need and timeline are filled in, and company, service interest, rating and annual revenue are set.</li>
-<li><b>Needs action</b>: a follow-up task is overdue, an MQL is waiting to be accepted, or the lead is missing what its next stage requires.</li>
-<li><b>Going cold</b>: no activity for 7 days or more, and nothing else needs doing.</li>
-<li>Every number is read live from Salesforce with your own access, each time the page opens or you press Refresh. You see only the leads you own.</li>
+<li><b>Views</b>: Sales shows leads you own; Marketing shows leads where you are the Marketing Owner. Team shows every lead you have access to.</li>
+<li><b>Periods</b>: Daily (today), Monthly (month to date), Quarterly (fiscal quarter to date) or Yearly (fiscal year to date, using the fiscal year start month set in Salesforce), each compared with the same stretch of time in the previous day, month, quarter or year.</li>
+<li><b>Pipeline created</b>: opportunity amount on leads converted in the period. <b>SQLs reached</b> and <b>MQLs generated</b> count leads that entered that stage (Lead Stage History).</li>
+<li><b>SQL to conversion</b> = conversions ÷ SQLs in the period. <b>MQL to SQL rate</b> = SQLs ÷ MQLs in the period. <b>Stalled SQLs</b> = open SQL or Opportunity leads 14+ days in their stage.</li>
+<li><b>Sales-accepted</b> uses Seller Acceptance Date; <b>Hours to acceptance</b> averages Acceptance Response Hours. <b>Campaign-attributed</b> = new leads with a Primary Campaign.</li>
+<li><b>Ready to convert</b>: SQL or Opportunity with budget, authority, need and timeline filled in, and company, service interest, rating and annual revenue set. <b>Needs action</b>: an overdue follow-up or a missing next-stage field. <b>Going cold</b>: no activity for 7+ days.</li>
+<li>Everything is read live from Salesforce with your own access each time the page opens or you press Refresh. Follow-ups closed is not filtered by region.</li>
 </ul>
 </details>
 </div>
@@ -207,9 +290,13 @@ var NEXT={New:'Contacted',Contacted:'Nurturing',Nurturing:'MQL',MQL:'SQL',SQL:'O
 var GATES={Contacted:['contact'],Nurturing:['service','source'],MQL:['service','industry','contact'],SQL:['first','company','title','industry','contact'],Opportunity:['company','service','rating','revenue']};
 var LABEL={contact:'Email or phone',service:'Service interest',source:'Lead source',industry:'Industry',first:'First name',company:'Company',title:'Title',rating:'Rating',revenue:'Annual revenue',bant:'Budget, authority, need, timeline'};
 var US=['US','USA','UNITED STATES','UNITED STATES OF AMERICA'],UK=['UK','GB','UNITED KINGDOM','GREAT BRITAIN','ENGLAND','SCOTLAND','WALES'];
-var PAGE=6;
+var PAGE=6,STALL=14,PREFS='lac-prefs-v2';
 var ME={id:String(window.LAC_ME||''),first:window.LAC_FIRST||'',name:window.LAC_NAME||''};
-var S={leads:[],closed:0,converted:0,more:false},loaded=false,region='All',expanded={},updatedAt=null;
+var CUR='USD';
+var S={leads:[],closed:0,converted:0,more:false},A=null,loaded=false,aLoaded=false,expanded={},updatedAt=null;
+var ST={view:'Sales',period:'Day',scope:'Mine',region:'All'};
+try{var p=JSON.parse(localStorage.getItem(PREFS)||'{}');if(p.view==='Sales'||p.view==='Marketing')ST.view=p.view;if(['Day','Month','Quarter','Year'].indexOf(p.period)>=0)ST.period=p.period;if(p.scope==='Mine'||p.scope==='Team')ST.scope=p.scope;}catch(e){}
+function savePrefs(){try{localStorage.setItem(PREFS,JSON.stringify({view:ST.view,period:ST.period,scope:ST.scope}));}catch(e){}}
 
 function $(s){return document.querySelector(s);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -219,44 +306,194 @@ function missing(l,stage){return (GATES[stage]||[]).filter(function(k){return !h
 function bantOk(l){return l.bant.every(Boolean);}
 function firstWord(n){return String(n||'').split(' ')[0];}
 function today(){var x=new Date();return new Date(x.getFullYear(),x.getMonth(),x.getDate());}
-function dayDiff(iso){var p=String(iso).slice(0,10).split('-').map(Number);return Math.round((new Date(p[0],p[1]-1,p[2])-today())/864e5);}
-function regionOf(c){var v=String(c||'').trim().toUpperCase();return US.indexOf(v)>=0?'US':UK.indexOf(v)>=0?'UK':(c||'Other');}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function addMonths(d,n){var x=new Date(d);x.setMonth(x.getMonth()+n);return x;}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parseDay(iso){var p=String(iso).slice(0,10).split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function dayDiff(iso){return Math.round((parseDay(iso)-today())/864e5);}
+function regionKey(c){var v=String(c||'').trim().toUpperCase();return US.indexOf(v)>=0?'US':UK.indexOf(v)>=0?'UK':'Other';}
+function regionOf(c){var k=regionKey(c);return k==='Other'?(c||'Other'):k;}
+function inRegion(c){return ST.region==='All'||regionKey(c)===ST.region;}
 function money(n){n=+n;return !n?'':n>=1e9?'$'+(n/1e9).toFixed(1)+'B':n>=1e6?'$'+Math.round(n/1e6)+'M':'$'+Math.round(n/1e3)+'K';}
+function cash(n){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:CUR,notation:'compact',maximumFractionDigits:1}).format(+n||0);}catch(e){return money(n)||'0';}}
+function num(n){return new Intl.NumberFormat(undefined,{maximumFractionDigits:0}).format(+n||0);}
 function rel(r,a,b){return r[a]&&r[a][b]!=null?r[a][b]:null;}
 function kids(r,k){var q=r[k];if(!q)return[];if(q.getArray)return q.getArray('records');var x=q.records;return x?(Array.isArray(x)?x:[x]):[];}
 function idOnly(s){return String(s).replace(/[^A-Za-z0-9]/g,'');}
 var LX=(function(){var h=location.hostname,base;if(/\.vf\.force\.com$/.test(h))base='https://'+h.replace(/--c\./,'.').replace(/\.vf\.force\.com$/,'.lightning.force.com');else base=location.origin;return function(id,edit){return base+'/lightning/r/Lead/'+id+'/'+(edit?'edit':'view');};})();
 
-// ---------- Salesforce (runs as the logged-in user, like Pipeline Dashboard) ----------
+// ---------- Salesforce (runs as the logged-in user) ----------
 function query(soql){return new Promise(function(resolve,reject){var out=[];var cb={onSuccess:function onPage(res){out=out.concat(res.getArray('records'));if(res.getBoolean('done')||!res.queryLocator)resolve(out);else sforce.connection.queryMore(res.queryLocator,{onSuccess:onPage,onFailure:cb.onFailure});},onFailure:function(e){reject(e);}};sforce.connection.query(soql,cb);});}
 function count(soql){return new Promise(function(resolve){sforce.connection.query(soql,{onSuccess:function(r){resolve(+r.size||0);},onFailure:function(){resolve(0);}});});}
 function save(kind,obj){return new Promise(function(resolve,reject){var cb={onSuccess:function(res){var r=res[0];if(r.getBoolean('success'))resolve(r);else{var e=r.errors;reject({message:(e&&(e.message||(e[0]&&e[0].message)))||'Salesforce refused the change.'});}},onFailure:function(e){reject(e);}};sforce.connection[kind]([obj],cb);});}
 function errText(e){if(!e)return'Unknown error';if(e.faultstring)return e.faultstring;if(e.message)return e.message;try{return JSON.stringify(e).slice(0,300);}catch(x){return String(e);}}
+// Owner filter for the current view and scope, with an optional relationship prefix
+function ownerClause(prefix){if(ST.scope==='Team')return'';var uid=idOnly(ME.id);return' AND '+(prefix||'')+(ST.view==='Marketing'?'Marketing_Owner__c':'OwnerId')+" = '"+uid+"'";}
 
-function load(){
-  var uid=idOnly(ME.id);
+// ---------- Board (open leads) ----------
+function load(first){
+  var uid=idOnly(ME.id),team=ST.scope==='Team',mkt=ST.view==='Marketing';
+  var closedQ="SELECT COUNT() FROM Task WHERE IsClosed = true AND LastModifiedDate = TODAY AND Who.Type = 'Lead'"+(team?'':" AND OwnerId = '"+uid+"'");
+  var convQ="SELECT COUNT() FROM Lead WHERE IsConverted = true AND ConvertedDate = TODAY"+ownerClause();
   return Promise.all([
-    query("SELECT Id, FirstName, LastName, Title, Company, Status, Rating, LeadSource, Industry, Country, Email, Phone, AnnualRevenue, Service_Interest__c, Budget__c, Authority__c, Business_Need__c, Purchase_Timeline__c, Marketing_Owner__r.Name, Owner.Name, CreatedDate, LastActivityDate, (SELECT Id, Subject, ActivityDate FROM Tasks WHERE IsClosed = false ORDER BY ActivityDate ASC NULLS LAST LIMIT 10) FROM Lead WHERE IsConverted = false AND OwnerId = '"+uid+"' AND Status IN ('New','Contacted','Nurturing','MQL','SQL','Opportunity') ORDER BY LastModifiedDate DESC LIMIT 400"),
-    count("SELECT COUNT() FROM Task WHERE OwnerId = '"+uid+"' AND IsClosed = true AND LastModifiedDate = TODAY AND Who.Type = 'Lead'"),
-    count("SELECT COUNT() FROM Lead WHERE IsConverted = true AND ConvertedDate = TODAY AND OwnerId = '"+uid+"'")
+    query("SELECT Id, FirstName, LastName, Title, Company, Status, Rating, LeadSource, Industry, Country, Email, Phone, AnnualRevenue, Service_Interest__c, Budget__c, Authority__c, Business_Need__c, Purchase_Timeline__c, Marketing_Owner__r.Name, Owner.Name, CreatedDate, LastActivityDate, (SELECT Id, Subject, ActivityDate FROM Tasks WHERE IsClosed = false ORDER BY ActivityDate ASC NULLS LAST LIMIT 10) FROM Lead WHERE IsConverted = false"+ownerClause()+" AND Status IN ('New','Contacted','Nurturing','MQL','SQL','Opportunity') ORDER BY LastModifiedDate DESC LIMIT 400"),
+    count(closedQ),count(convQ)
   ]).then(function(res){
     S.leads=res[0].map(function(r){return{
-      id:r.Id,first:r.FirstName||'',last:r.LastName||'',title:r.Title||'',company:r.Company||'',country:regionOf(r.Country),status:r.Status,rating:r.Rating||'',source:r.LeadSource||'',industry:r.Industry||'',
+      id:r.Id,first:r.FirstName||'',last:r.LastName||'',title:r.Title||'',company:r.Company||'',rawCountry:r.Country,country:regionOf(r.Country),status:r.Status,rating:r.Rating||'',source:r.LeadSource||'',industry:r.Industry||'',
       service:r.Service_Interest__c?String(r.Service_Interest__c).split(';'):[],email:!!r.Email,phone:!!r.Phone,revenue:money(r.AnnualRevenue),
       bant:[r.Budget__c,r.Authority__c,r.Business_Need__c,r.Purchase_Timeline__c].map(filled),owner:rel(r,'Owner','Name')||ME.name,mkt:rel(r,'Marketing_Owner__r','Name')||'Not set',
       idle:-dayDiff(r.LastActivityDate||r.CreatedDate),tasks:kids(r,'Tasks').map(function(t){return{id:t.Id,s:t.Subject||'Follow-up',due:t.ActivityDate?dayDiff(t.ActivityDate):99};}),trail:null};});
     S.closed=res[1];S.converted=res[2];S.more=res[0].length>=400;
     loaded=true;updatedAt=new Date();$('#error').style.display='none';render();
-    if(!seen())openBrief();
+    if(first&&!seen())openBrief();
   }).catch(function(e){
-    $('#error').textContent='Could not load your leads from Salesforce: '+errText(e);$('#error').style.display='block';
-    $('#board').innerHTML='';$('#status').innerHTML='<span class="dot-live" style="background:#dc2626"></span>Could not reach Salesforce <button class="mini" id="refresh">Try again</button>';
+    $('#error').textContent='Could not load leads from Salesforce: '+errText(e);$('#error').style.display='block';
+    $('#board').innerHTML='';$('#status').innerHTML='<span class="dot-live" style="background:#dc2626"></span>Could not reach Salesforce';
   });
 }
-function loadTrail(l){
-  return query("SELECT Stage__c, Stage_Entry_Date__c, Stage_Exit_Date__c FROM Lead_Stage_History__c WHERE Lead__c = '"+idOnly(l.id)+"' ORDER BY Stage_Entry_Date__c ASC LIMIT 50").then(function(rows){
-    return rows.map(function(h){var a=new Date(h.Stage_Entry_Date__c),b=h.Stage_Exit_Date__c?new Date(h.Stage_Exit_Date__c):new Date();return[h.Stage__c,Math.max(0,Math.round((b-a)/864e5*10)/10)];});
+
+// ---------- Insights (one fetch covers every period plus its comparison period) ----------
+// Fiscal calendar: start month read from the org (Setup > Fiscal Year); April by default
+var FYM=3;
+function loadFY(){return query("SELECT FiscalYearStartMonth FROM Organization").then(function(r){var m=r[0]&&+r[0].FiscalYearStartMonth;if(m>=1&&m<=12)FYM=m-1;},function(){});}
+function fyStart(d){return new Date(d.getMonth()>=FYM?d.getFullYear():d.getFullYear()-1,FYM,1);}
+function fyName(d){return'FY'+(fyStart(d).getFullYear()+(FYM===0?0:1));}
+function qIndex(d){return Math.floor(((d.getMonth()-FYM+12)%12)/3);}
+function qStart(d){return addMonths(fyStart(d),qIndex(d)*3);}
+function earliest(){var t=today();return new Date(Math.min(+addMonths(fyStart(t),-12),+addMonths(qStart(t),-3),+addMonths(new Date(t.getFullYear(),t.getMonth(),1),-1),+addDays(t,-7)));}
+function loadInsights(){
+  var e=earliest(),iso=e.toISOString().replace(/\.\d{3}Z$/,'Z'),d=ymd(e),uid=idOnly(ME.id);
+  $('#kpis').classList.add('dim');
+  return Promise.all([
+    query("SELECT Id, CreatedDate, Country, Status, IsConverted, Original_Source_Category__c, LeadSource, Primary_Campaign__c, Primary_Campaign__r.Name FROM Lead WHERE CreatedDate >= "+iso+ownerClause()+" LIMIT 5000"),
+    query("SELECT Lead__c, Stage__c, Stage_Entry_Date__c, Lead__r.Country FROM Lead_Stage_History__c WHERE Stage_Entry_Date__c >= "+iso+ownerClause('Lead__r.')+" LIMIT 10000"),
+    query("SELECT Id, ConvertedDate, Country, Owner.Name, Original_Source_Category__c, LeadSource, Service_Interest__c, ConvertedOpportunity.Amount FROM Lead WHERE IsConverted = true AND ConvertedDate >= "+d+ownerClause()+" LIMIT 5000"),
+    query("SELECT Id, Country, Seller_Acceptance_Date__c, Acceptance_Response_Hours__c FROM Lead WHERE Seller_Accepted__c = true AND Seller_Acceptance_Date__c >= "+iso+ownerClause()+" LIMIT 5000"),
+    query("SELECT Id, CompletedDateTime FROM Task WHERE IsClosed = true AND Who.Type = 'Lead' AND CompletedDateTime >= "+iso+(ST.scope==='Team'?'':" AND OwnerId = '"+uid+"'")+" LIMIT 10000"),
+    query("SELECT Id, Country FROM Lead WHERE IsConverted = false AND Status IN ('SQL','Opportunity') AND Days_in_Current_Stage__c >= "+STALL+ownerClause()+" LIMIT 5000")
+  ]).then(function(r){
+    A={
+      created:r[0].map(function(x){return{at:new Date(x.CreatedDate),c:x.Country,status:x.Status,conv:x.IsConverted==='true',src:x.Original_Source_Category__c||x.LeadSource||'Unknown',camp:x.Primary_Campaign__c?(rel(x,'Primary_Campaign__r','Name')||'Unnamed campaign'):null};}),
+      stages:r[1].map(function(x){return{lead:x.Lead__c,stage:x.Stage__c,at:new Date(x.Stage_Entry_Date__c),c:rel(x,'Lead__r','Country')};}),
+      conv:r[2].map(function(x){return{day:parseDay(x.ConvertedDate),c:x.Country,owner:rel(x,'Owner','Name')||'Unknown',src:x.Original_Source_Category__c||x.LeadSource||'Unknown',svc:x.Service_Interest__c?String(x.Service_Interest__c).split(';')[0]:'Not set',amt:+(rel(x,'ConvertedOpportunity','Amount')||0)};}),
+      acc:r[3].map(function(x){return{at:new Date(x.Seller_Acceptance_Date__c),c:x.Country,h:x.Acceptance_Response_Hours__c==null?null:+x.Acceptance_Response_Hours__c};}),
+      tasks:r[4].map(function(x){return new Date(x.CompletedDateTime);}),
+      stalled:r[5].map(function(x){return x.Country;})
+    };
+    aLoaded=true;renderInsights();
+  }).catch(function(e){
+    $('#kpis').classList.remove('dim');
+    $('#kpis').innerHTML='<div class="err" style="grid-column:1/-1;margin:0">Could not load the performance numbers: '+esc(errText(e))+'</div>';
+    $('#analytics').innerHTML='';
   });
+}
+function ranges(){
+  var t=today(),now=new Date(),s,ps,pe,name;
+  if(ST.period==='Year'){s=fyStart(t);ps=addMonths(s,-12);pe=addMonths(now,-12);name=fyName(t);}
+  else if(ST.period==='Quarter'){s=qStart(t);ps=addMonths(s,-3);pe=addMonths(now,-3);name='Q'+(qIndex(t)+1)+' '+fyName(t);}
+  else if(ST.period==='Month'){s=new Date(t.getFullYear(),t.getMonth(),1);ps=addMonths(s,-1);pe=addMonths(now,-1);name='This month';}
+  else{s=t;ps=addDays(t,-1);pe=addDays(now,-1);name='Today';}
+  return{s:s,e:now,ps:ps,pe:pe,name:name};
+}
+function measure(s,e){
+  var sd=new Date(s.getFullYear(),s.getMonth(),s.getDate()),ed=new Date(e.getFullYear(),e.getMonth(),e.getDate());
+  var inR=function(d){return d>=s&&d<e;},inD=function(d){return d>=sd&&d<=ed;};
+  var created=A.created.filter(function(x){return inR(x.at)&&inRegion(x.c);});
+  var st={};STAGES.forEach(function(k){st[k]={};});
+  A.stages.forEach(function(x){if(st[x.stage]&&inR(x.at)&&inRegion(x.c))st[x.stage][x.lead]=1;});
+  var sc={};STAGES.forEach(function(k){sc[k]=Object.keys(st[k]).length;});
+  var conv=A.conv.filter(function(x){return inD(x.day)&&inRegion(x.c);});
+  var acc=A.acc.filter(function(x){return inR(x.at)&&inRegion(x.c);}),hs=acc.filter(function(x){return x.h!=null;});
+  return{newLeads:created.length,campaign:created.filter(function(x){return x.camp;}).length,stage:sc,converted:conv.length,
+    pipeline:conv.reduce(function(a,x){return a+x.amt;},0),accepted:acc.length,
+    hours:hs.length?hs.reduce(function(a,x){return a+x.h;},0)/hs.length:null,tasks:A.tasks.filter(inR).length,
+    createdRows:created,convRows:conv};
+}
+function ratio(a,b){return b?a*100/b:null;}
+function kpis(cur,prev){
+  if(ST.view==='Sales')return[
+    {k:'Pipeline created',f:'cash',v:cur.pipeline,p:prev.pipeline,h:'Opportunity amount on leads converted in the period'},
+    {k:'Leads converted',f:'num',v:cur.converted,p:prev.converted,h:'Leads converted to an account, contact and opportunity'},
+    {k:'SQLs reached',f:'num',v:cur.stage.SQL,p:prev.stage.SQL,h:'Leads that entered the SQL stage'},
+    {k:'SQL to conversion',f:'pct',v:ratio(cur.converted,cur.stage.SQL),p:ratio(prev.converted,prev.stage.SQL),h:'Conversions per SQL in the period'},
+    {k:'Follow-ups closed',f:'num',v:cur.tasks,p:prev.tasks,h:'Completed tasks on leads'},
+    {k:'Stalled SQLs',f:'num',v:A.stalled.filter(inRegion).length,p:null,snap:true,lower:true,h:'Open SQL or Opportunity leads '+STALL+'+ days in stage'}];
+  return[
+    {k:'New leads',f:'num',v:cur.newLeads,p:prev.newLeads,h:'Leads created in the period'},
+    {k:'MQLs generated',f:'num',v:cur.stage.MQL,p:prev.stage.MQL,h:'Leads that entered the MQL stage'},
+    {k:'MQL to SQL rate',f:'pct',v:ratio(cur.stage.SQL,cur.stage.MQL),p:ratio(prev.stage.SQL,prev.stage.MQL),h:'SQLs per MQL in the period'},
+    {k:'Sales-accepted',f:'num',v:cur.accepted,p:prev.accepted,h:'Leads a seller accepted'},
+    {k:'Campaign-attributed',f:'pct',v:ratio(cur.campaign,cur.newLeads),p:ratio(prev.campaign,prev.newLeads),h:'New leads with a Primary Campaign'},
+    {k:'Hours to acceptance',f:'hrs',v:cur.hours,p:prev.hours,lower:true,h:'Average Acceptance Response Hours'}];
+}
+function fmt(v,f){if(v==null)return'—';return f==='cash'?cash(v):f==='pct'?Math.round(v)+'%':f==='hrs'?(+v).toFixed(1)+' h':num(v);}
+function compareLabel(){return'vs same time '+({Day:'yesterday',Month:'last month',Quarter:'last quarter',Year:'last fiscal year'}[ST.period]);}
+function delta(k){
+  var cmp=compareLabel();
+  if(k.snap)return{t:'Right now',c:'flat'};
+  if(k.v==null||k.p==null)return{t:'No comparison yet',c:'flat'};
+  if(Math.round(k.v*10)===Math.round(k.p*10))return{t:'No change '+cmp,c:'flat'};
+  var up=k.v>k.p,good=up!==!!k.lower,amt=k.f==='pct'?Math.abs(Math.round(k.v-k.p))+' pts':k.p===0?'from 0':Math.abs(Math.round((k.v-k.p)/k.p*100))+'%';
+  return{t:(up?'▲ ':'▼ ')+amt+' '+cmp,c:good?'good':'bad'};
+}
+function renderInsights(){
+  if(!aLoaded)return;
+  var R=ranges(),cur=measure(R.s,R.e),prev=measure(R.ps,R.pe),K=kpis(cur,prev),fmtD=function(d){return d.toLocaleDateString(undefined,{month:'short',day:'numeric'});};
+  $('#range').innerHTML='<b>'+esc(R.name)+' · '+esc(fmtD(R.s))+(ST.period==='Day'?'':' – '+esc(fmtD(today())))+'</b><span>'+esc(compareLabel())+'</span>';
+  $('#kpis').classList.remove('dim');
+  $('#kpis').innerHTML=K.map(function(k,i){var d=delta(k);return'<div class="kpi'+(i===0?' lead':'')+'" title="'+esc(k.h)+'" style="animation-delay:'+(i*50)+'ms"><span class="lbl">'+esc(k.k)+'</span><b>'+fmt(k.v,k.f)+'</b><span class="delta '+d.c+'">'+esc(d.t)+'</span></div>';}).join('');
+
+  // Highlights
+  var hl=[],moves=K.filter(function(k){return !k.snap&&k.f!=='pct'&&k.v!=null&&k.p;}).map(function(k){return{k:k,ch:(k.v-k.p)/k.p};}).filter(function(m){return m.ch!==0;});
+  var better=moves.filter(function(m){return(m.ch>0)!==!!m.k.lower;}).sort(function(a,b){return Math.abs(b.ch)-Math.abs(a.ch);})[0];
+  var worse=moves.filter(function(m){return(m.ch>0)===!!m.k.lower;}).sort(function(a,b){return Math.abs(b.ch)-Math.abs(a.ch);})[0];
+  if(better)hl.push(['good','▲ '+better.k.k+' '+(better.ch>0?'up ':'down ')+Math.abs(Math.round(better.ch*100))+'% '+compareLabel()]);
+  if(worse)hl.push(['bad','▼ '+worse.k.k+' '+(worse.ch>0?'up ':'down ')+Math.abs(Math.round(worse.ch*100))+'% '+compareLabel()+'. Worth a look.']);
+  var B=breakdowns(cur);
+  if(ST.view==='Marketing'){var best=B[0].rows.filter(function(r){return r.v>=3;}).sort(function(a,b){return b.s/b.v-a.s/a.v;})[0];if(best)hl.push(['','★ Best-quality source: '+best.label+', '+Math.round(best.s/best.v*100)+'% of its new leads reached MQL']);}
+  else if(B[0].rows.length&&B[0].rows[0].v>0){var r0=B[0].rows[0];hl.push(['','★ Top contributor: '+r0.label+', '+cash(r0.v)+' from '+r0.s+' conversion'+(r0.s===1?'':'s')]);}
+  if(hl.length<3&&loaded){var rd=stats().ready;if(rd)hl.push(['good','✓ '+rd+' lead'+(rd===1?' is':'s are')+' ready to convert right now']);}
+  $('#hls').innerHTML=hl.slice(0,3).map(function(h){return'<li class="hl '+h[0]+'">'+esc(h[1])+'</li>';}).join('');
+
+  // Trend: daily bars for Daily and Monthly, weekly for Quarterly, monthly for Yearly
+  var t=today(),title,bk=[],fd=function(d,o){return d.toLocaleDateString(undefined,o);};
+  if(ST.period==='Year'){title=fyName(t)+', month by month';var fy0=fyStart(t);for(var mi=0;mi<12;mi++){var ms=addMonths(fy0,mi);bk.push({s:ms,e:addMonths(fy0,mi+1),lab:fd(ms,{month:'short'}),tip:fd(ms,{month:'long',year:'numeric'})});}}
+  else if(ST.period==='Quarter'){title='Q'+(qIndex(t)+1)+' '+fyName(t)+', week by week';var qs=qStart(t),qe=addMonths(qs,3);for(var ws=new Date(qs);ws<qe;ws=addDays(ws,7)){var we=addDays(ws,7)>qe?qe:addDays(ws,7);bk.push({s:new Date(ws),e:we,lab:fd(ws,{month:'short',day:'numeric'}),tip:'Week of '+fd(ws,{month:'short',day:'numeric'})});}}
+  else if(ST.period==='Month'){title='This month, day by day';var me=new Date(t.getFullYear(),t.getMonth()+1,1);for(var dd=new Date(t.getFullYear(),t.getMonth(),1);dd<me;dd=addDays(dd,1)){var n1=dd.getDate();bk.push({s:new Date(dd),e:addDays(dd,1),lab:(n1===1||n1%5===0||+dd===+t)?String(n1):'',tip:fd(dd,{weekday:'short',month:'short',day:'numeric'})});}}
+  else{title='Last 7 days';for(var di=6;di>=0;di--){var dx=addDays(t,-di);bk.push({s:dx,e:addDays(dx,1),lab:fd(dx,{weekday:'short'}),tip:fd(dx,{weekday:'short',month:'short',day:'numeric'})});}}
+  var mkt=ST.view==='Marketing',sa=mkt?'New leads':'SQLs reached',sb=mkt?'MQLs':'Converted';
+  var days=bk.map(function(k){
+    var inR=function(x){return x>=k.s&&x<k.e;};
+    var stageCount=function(name){var m={};A.stages.forEach(function(x){if(x.stage===name&&inR(x.at)&&inRegion(x.c))m[x.lead]=1;});return Object.keys(m).length;};
+    var a=mkt?A.created.filter(function(x){return inR(x.at)&&inRegion(x.c);}).length:stageCount('SQL');
+    var b=mkt?stageCount('MQL'):A.conv.filter(function(x){return inR(x.day)&&inRegion(x.c);}).length;
+    return{lab:k.lab,tip:k.tip,a:a,b:b,now:t>=k.s&&t<k.e,future:k.s>t};
+  });
+  var max=Math.max.apply(null,[1].concat(days.map(function(x){return Math.max(x.a,x.b);})));
+  var ta=days.reduce(function(s,x){return s+x.a;},0),tb=days.reduce(function(s,x){return s+x.b;},0);
+  var chart=days.map(function(x){
+    return'<div class="col'+(x.now?' now':'')+(x.future?' future':'')+'" title="'+esc(x.tip+': '+x.a+' '+sa.toLowerCase()+', '+x.b+' '+sb.toLowerCase())+'"><div class="bars"><div class="ka" style="height:'+(x.a/max*100)+'%"></div><div class="kb" style="height:'+(x.b/max*100)+'%"></div></div><span>'+esc(x.lab)+'</span></div>';}).join('');
+  var trend='<div class="panel"><div class="ph"><div><h3>'+title+'</h3><p>'+ta+' '+sa.toLowerCase()+' · '+tb+' '+sb.toLowerCase()+'</p></div><div class="legend"><span><i class="ka"></i>'+sa+'</span><span><i class="kb"></i>'+sb+'</span></div></div><div class="chart" role="img" aria-label="'+esc(title)+'">'+chart+(ta+tb===0?'<p class="chart-empty">No activity in this period yet</p>':'')+'</div></div>';
+
+  // Stage flow
+  var steps=STAGES.map(function(s){return[s,cur.stage[s]];}).concat([['Converted',cur.converted]]),fmax=Math.max.apply(null,[1].concat(steps.map(function(x){return x[1];})));
+  var flow='<div class="panel"><div class="ph"><div><h3>Stage flow</h3><p>Leads entering each stage in the period</p></div></div><div class="fun">'+steps.map(function(x,i){var prevN=i?steps[i-1][1]:null;return'<div class="fr"><span class="n">'+x[0]+'</span><div class="track"><div class="'+(x[0]==='Converted'?'win':'')+'" style="width:'+Math.max(2,x[1]/fmax*100)+'%"></div></div><b>'+x[1]+'</b><small>'+(i&&prevN?Math.round(x[1]/prevN*100)+'% of previous':'')+'</small></div>';}).join('')+'</div></div>';
+
+  var bd=B.map(function(b){var bmax=Math.max.apply(null,[1].concat(b.rows.map(function(r){return r.v;})));
+    return'<div class="panel"><div class="ph"><div><h3>'+esc(b.title)+'</h3><p>'+esc(b.sub)+'</p></div></div>'+(b.rows.length?'<div class="rank-list">'+b.rows.map(function(r){return'<div class="rr"><div class="top"><span>'+esc(r.label)+'</span><b>'+(b.cash?cash(r.v):num(r.v))+'</b></div><div class="track"><div style="width:'+Math.max(3,r.v/bmax*100)+'%"></div></div><small>'+r.s+' '+esc(b.sl)+(b.share&&r.v?' ('+Math.round(r.s/r.v*100)+'%)':'')+'</small></div>';}).join('')+'</div>':'<p class="panel-empty">'+(mkt?'No new leads in this period yet':'No conversions in this period yet')+'</p>')+'</div>';}).join('');
+  $('#analytics').innerHTML=trend+flow+bd;
+}
+function tally(rows,keyFn,valFn,secFn){var m={};rows.forEach(function(x){var k=keyFn(x);if(!m[k])m[k]={label:k,v:0,s:0};m[k].v+=valFn(x);m[k].s+=secFn(x);});return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.v-a.v;}).slice(0,6);}
+function breakdowns(cur){
+  if(ST.view==='Marketing'){
+    var mq=function(x){return x.conv||['MQL','SQL','Opportunity'].indexOf(x.status)>=0?1:0;};
+    return[{title:'Where new leads come from',sub:'New leads by source, and how many reached MQL',sl:'reached MQL',share:true,rows:tally(cur.createdRows,function(x){return x.src;},function(){return 1;},mq)},
+           {title:'Top campaigns',sub:'New leads by primary campaign',sl:'reached MQL',share:true,rows:tally(cur.createdRows.filter(function(x){return x.camp;}),function(x){return x.camp;},function(){return 1;},mq)}];
+  }
+  var team=ST.scope==='Team';
+  return[{title:team?'Pipeline by seller':'Pipeline by source',sub:team?'Opportunity amount from leads each seller converted':'Opportunity amount by original lead source',sl:'converted',cash:true,rows:tally(cur.convRows,function(x){return team?x.owner:x.src;},function(x){return x.amt;},function(){return 1;})},
+         {title:'Pipeline by service',sub:'Opportunity amount by the lead’s first service interest',sl:'converted',cash:true,rows:tally(cur.convRows,function(x){return x.svc;},function(x){return x.amt;},function(){return 1;})}];
 }
 
 // ---------- Rules ----------
@@ -269,28 +506,37 @@ function classify(l){
   if(l.idle>=7)return{lane:'cold',why:'No activity for '+l.idle+' days',act:'Send check-in',kind:'checkin',sort:-l.idle,miss:[]};
   return{lane:'ok'};
 }
-var LANES=[{k:'ready',t:'Ready to convert',c:'var(--hot)',b:'hot',tile:'t-hot',d:'Qualified and passing every check. Convert before they cool.'},{k:'action',t:'Needs action',c:'var(--act)',b:'',tile:'t-act',d:'Overdue follow-ups and stage checks that block progress.'},{k:'cold',t:'Going cold',c:'var(--cold)',b:'cold',tile:'t-cold',d:'Quiet for a week or more. A quick check-in keeps them warm.'}];
-function view(){return S.leads.filter(function(l){return region==='All'||l.country===region;});}
+var LANES=[{k:'ready',t:'Ready to convert',c:'var(--ready)',b:'ready',tile:'t-ready',d:'Qualified and passing every check. Convert before they cool.'},{k:'action',t:'Needs action',c:'var(--act)',b:'',tile:'t-act',d:'Overdue follow-ups and stage checks that block progress.'},{k:'cold',t:'Going cold',c:'var(--cold)',b:'cold',tile:'t-cold',d:'Quiet for a week or more. A quick check-in keeps them warm.'}];
+function visible(){return S.leads.filter(function(l){return inRegion(l.rawCountry);});}
 function stats(){
-  var cl=view().map(function(l){return{l:l,c:classify(l)};}),n=function(k){return cl.filter(function(x){return x.c.lane===k;}).length;};
+  var cl=visible().map(function(l){return{l:l,c:classify(l)};}),n=function(k){return cl.filter(function(x){return x.c.lane===k;}).length;};
   return{cl:cl,ready:n('ready'),action:n('action'),cold:n('cold'),need:n('ready')+n('action')+n('cold'),closed:S.closed,converted:S.converted};
 }
 function greeting(){var h=new Date().getHours();return(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+(ME.first||firstWord(ME.name));}
 function winsText(st){return'Today so far: '+st.closed+' follow-up'+(st.closed===1?'':'s')+' closed · '+st.converted+' converted';}
 
 // ---------- Render ----------
+function syncControls(){
+  document.body.className='v-'+ST.view.toLowerCase();
+  [['data-view','view'],['data-period','period'],['data-scope','scope'],['data-r','region']].forEach(function(p){document.querySelectorAll('['+p[0]+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute(p[0])===ST[p[1]]));});});
+  var team=ST.scope==='Team',mkt=ST.view==='Marketing';
+  $('#kicker').textContent=(team?'Team ':'My ')+ST.view.toLowerCase()+' performance';
+  $('#workTitle').textContent=team?'Team leads that need attention':'Your leads that need you';
+  $('#workSub').textContent=team?'Every lead you can see, sorted by what to do next.':mkt?'Leads where you are the Marketing Owner, sorted by what to do next.':'Leads you own, sorted by what to do next.';
+}
 function render(){
-  $('#status').innerHTML='<span class="dot-live"></span><b>Live from Salesforce</b> · signed in as '+esc(ME.name)+(updatedAt?' · updated '+esc(updatedAt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):'')+(S.more?' · showing the first 400 leads':'')+'<button class="mini" id="refresh">↻ Refresh</button>';
+  syncControls();
+  $('#status').innerHTML='<span class="dot-live"></span><b>Live from Salesforce</b> · signed in as '+esc(ME.name)+(updatedAt?' · updated '+esc(updatedAt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):'')+(S.more?' · showing the first 400 open leads':'');
   if(!loaded)return;
-  var st=stats(),ls=view();
+  var st=stats(),ls=visible(),team=ST.scope==='Team';
   $('#avatar').textContent=(ME.first||ME.name).charAt(0)||'·';
   $('#greet').textContent=greeting();
   $('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long'}).format(new Date())+' · Prolifics Lead Action Center';
-  $('#finding').textContent=st.need?st.need+' of your leads need you today':'All your leads are on track today';
+  $('#finding').textContent=st.need?(team?st.need+' team leads need attention today':st.need+' of your leads need you today'):(team?'Every team lead is on track today':'All your leads are on track today');
   $('#wins').textContent=winsText(st);
   var overdue=ls.reduce(function(a,l){return a+l.tasks.filter(function(t){return t.due<0;}).length;},0);
-  $('#figs').innerHTML=[['hot',st.ready,'ready to convert'],['',st.action,'need action'],['',st.cold,'going cold'],['',overdue,'overdue follow-ups']].map(function(f,i){return'<div class="fig '+f[0]+'" style="animation-delay:'+(i*60)+'ms"><b>'+f[1]+'</b><span>'+f[2]+'</span></div>';}).join('');
-  $('#strip').innerHTML=STAGES.map(function(s){var n=ls.filter(function(l){return l.status===s;}).length;return'<div class="seg2 '+(s==='Opportunity'?'opp':'')+'" style="flex-grow:'+Math.max(n,.7)+'" title="'+s+': '+n+'"><b>'+n+'</b><span>'+s+'</span></div>';}).join('');
+  $('#workMeta').textContent=ls.length+' open · '+overdue+' overdue follow-ups';
+  $('#strip').innerHTML=STAGES.map(function(s){var n=ls.filter(function(l){return l.status===s;}).length;return'<div class="stg '+(s==='Opportunity'?'opp':'')+'" style="flex-grow:'+Math.max(n,.7)+'" title="'+s+': '+n+'"><b>'+n+'</b><span>'+s+'</span></div>';}).join('');
   $('#board').innerHTML=LANES.map(function(L){
     var items=st.cl.filter(function(x){return x.c.lane===L.k;}).sort(function(a,b){return a.c.sort-b.c.sort;}),open=expanded[L.k],shown=open?items:items.slice(0,PAGE);
     return'<section class="lane" style="--lc:'+L.c+'"><header><h2><i></i>'+L.t+'</h2><span class="cnt">'+items.length+'</span></header><p class="why">'+L.d+'</p><div class="cards">'+(items.length?shown.map(function(x,i){return card(x.l,x.c,L,i);}).join(''):'<div class="empty">✓ All clear here</div>')+'</div>'+(items.length>PAGE?'<button class="more" data-more="'+L.k+'">'+(open?'Show fewer':'Show all '+items.length)+'</button>':'')+'</section>';
@@ -301,7 +547,8 @@ function actionButton(l,c,L){
   return'<button class="btn '+L.b+'" data-act="'+esc(l.id)+'">'+esc(c.act)+'</button>';
 }
 function card(l,c,L,i){
-  return'<div class="card" style="animation-delay:'+(Math.min(i,8)*60)+'ms"><div class="ct"><div><b>'+esc(l.first)+' '+esc(l.last)+'</b><small>'+esc(l.title)+(l.title&&l.company?', ':'')+esc(l.company)+'</small></div><span class="pill">'+esc(l.status)+'</span></div><p class="reason"><i style="background:'+L.c+'"></i><span>'+esc(c.why)+'</span></p>'+(c.miss.length?'<div class="chips">'+c.miss.map(function(m){return'<span class="chip">'+esc(LABEL[m])+'</span>';}).join('')+'</div>':'')+'<div class="cta"><span class="meta">'+esc(l.country)+'</span><span class="acts"><button class="btn ghost" data-open="'+esc(l.id)+'">Details</button>'+actionButton(l,c,L)+'</span></div></div>';
+  var meta=[l.country,ST.scope==='Team'?l.owner:null].filter(Boolean).join(' · ');
+  return'<div class="card" style="animation-delay:'+(Math.min(i,8)*50)+'ms"><div class="ct"><div><b>'+esc(l.first)+' '+esc(l.last)+'</b><small>'+esc(l.title)+(l.title&&l.company?', ':'')+esc(l.company)+'</small></div><span class="pill">'+esc(l.status)+'</span></div><p class="reason"><i style="background:'+L.c+'"></i><span>'+esc(c.why)+'</span></p>'+(c.miss.length?'<div class="chips">'+c.miss.map(function(m){return'<span class="chip">'+esc(LABEL[m])+'</span>';}).join('')+'</div>':'')+'<div class="cta"><span class="meta">'+esc(meta)+'</span><span class="acts"><button class="btn ghost" data-open="'+esc(l.id)+'">Details</button>'+actionButton(l,c,L)+'</span></div></div>';
 }
 
 // ---------- Briefing ----------
@@ -314,22 +561,27 @@ function openBrief(){
   var top=st.cl.filter(function(x){return x.c.lane!=='ok';}).sort(function(a,b){return order[a.c.lane]-order[b.c.lane]||a.c.sort-b.c.sort;}).slice(0,3);
   var line=!st.need?'Nothing is waiting on you. Enjoy the clear runway.':st.ready?st.ready+' '+(st.ready===1?'lead is':'leads are')+' ready to convert. Start there, then clear the follow-ups.':'Start with the overdue follow-ups, then warm up the quiet leads.';
   $('#brief').innerHTML='<button class="x" data-close="brief" aria-label="Close briefing">×</button>'+
-  '<div class="brief-top"><div class="sunb" aria-hidden="true"></div><div><p class="kicker">Your lead plan for today · live from Salesforce</p><h2>'+esc(greeting())+'</h2><p class="bline">'+esc(line)+'</p></div></div>'+
-  '<div class="tiles">'+LANES.map(function(L,i){return'<div class="tile '+L.tile+'" style="animation-delay:'+(120+i*110)+'ms"><b>'+st[L.k]+'</b><span>'+L.t+'</span></div>';}).join('')+'</div>'+
+  '<div class="brief-top"><div class="sunb" aria-hidden="true"></div><div><p class="bkicker">Your lead plan for today · live from Salesforce</p><h2>'+esc(greeting())+'</h2><p class="bline">'+esc(line)+'</p></div></div>'+
+  '<div class="tiles">'+LANES.map(function(L,i){return'<div class="tile '+L.tile+'" style="animation-delay:'+(100+i*80)+'ms"><b>'+st[L.k]+'</b><span>'+L.t+'</span></div>';}).join('')+'</div>'+
   (top.length?'<p class="bsub">Start with these</p><ol class="top3">'+top.map(function(x,i){var L=LANES.filter(function(y){return y.k===x.c.lane;})[0];return'<li><span class="rank">'+(i+1)+'</span><div class="ttext"><b>'+esc(x.l.first)+' '+esc(x.l.last)+'</b><small>'+esc(x.c.why)+'</small></div>'+actionButton(x.l,x.c,L)+'</li>';}).join('')+'</ol>':'<p class="allclear">✓ Every one of your leads is on track</p>')+
-  '<div class="bfoot"><span class="bwins">'+esc(winsText(st))+'</span><button class="btn hot" data-close="brief">Let’s go</button></div>';
+  '<div class="bfoot"><span class="bwins">'+esc(winsText(st))+'</span><button class="btn primary" data-close="brief">Let’s go</button></div>';
   $('#briefO').classList.add('on');
 }
 function closeBrief(){$('#briefO').classList.remove('on');markSeen();}
 
 // ---------- Details ----------
-function trailHtml(t){if(!t||!t.length)return'<p class="note">No stage history recorded yet.</p>';var max=Math.max.apply(null,t.map(function(x){return x[1];}).concat([1]));return'<div class="trail">'+t.map(function(x,i){return'<div class="tr"><span>'+esc(x[0])+'</span><div class="t" style="width:'+Math.max(4,x[1]/max*100)+'%;'+(i===t.length-1?'background:var(--hot)':'')+'"></div><span class="d">'+x[1]+' day'+(x[1]===1?'':'s')+'</span></div>';}).join('')+'</div>';}
+function loadTrail(l){
+  return query("SELECT Stage__c, Stage_Entry_Date__c, Stage_Exit_Date__c FROM Lead_Stage_History__c WHERE Lead__c = '"+idOnly(l.id)+"' ORDER BY Stage_Entry_Date__c ASC LIMIT 50").then(function(rows){
+    return rows.map(function(h){var a=new Date(h.Stage_Entry_Date__c),b=h.Stage_Exit_Date__c?new Date(h.Stage_Exit_Date__c):new Date();return[h.Stage__c,Math.max(0,Math.round((b-a)/864e5*10)/10)];});
+  });
+}
+function trailHtml(t){if(!t||!t.length)return'<p class="note">No stage history recorded yet.</p>';var max=Math.max.apply(null,t.map(function(x){return x[1];}).concat([1]));return'<div class="trail">'+t.map(function(x,i){return'<div class="tr"><span>'+esc(x[0])+'</span><div class="t" style="width:'+Math.max(4,x[1]/max*100)+'%;'+(i===t.length-1?'background:var(--series-b)':'')+'"></div><span class="d">'+x[1]+' day'+(x[1]===1?'':'s')+'</span></div>';}).join('')+'</div>';}
 function openLead(id){
   var l=S.leads.filter(function(x){return x.id===id;})[0];if(!l)return;
   var c=classify(l),nx=NEXT[l.status],L=LANES.filter(function(x){return x.k===c.lane;})[0];
   var gate=nx==='Convert'?GATES.Opportunity.concat(['bant']):(GATES[nx]||[]).concat(l.status==='SQL'?['bant']:[]);
   $('#sheet').innerHTML='<button class="x" data-close="sheet" aria-label="Close">×</button><h2 id="dname">'+esc(l.first)+' '+esc(l.last)+'</h2><p class="sub">'+esc(l.title)+(l.title&&l.company?', ':'')+esc(l.company)+' · '+esc(l.country)+'<br/>Rating '+esc(l.rating||'not set')+' · '+esc(l.source||'No source')+' · '+esc(l.service.join(', ')||'No service interest')+'</p>'+
-  '<p><b>Why it’s on your board:</b> '+esc(c.why||'On track')+'</p>'+
+  '<p><b>Why it’s on the board:</b> '+esc(c.why||'On track')+'</p>'+
   '<h3>Time in each stage</h3><div id="trailBox">'+(l.trail==null?'<p class="note">Loading stage history…</p>':trailHtml(l.trail))+'</div>'+
   '<h3>'+(nx==='Convert'?'Conversion checks':'What '+esc(nx)+' needs')+'</h3><ul class="gate">'+gate.map(function(k){var ok=k==='bant'?bantOk(l):has(l,k);return'<li><span class="'+(ok?'ok':'no')+'">'+(ok?'✓':'✗')+'</span>'+esc(LABEL[k])+' <span class="note" style="margin:0">'+(ok?'done':'missing')+'</span></li>';}).join('')+'</ul>'+
   '<h3>Open follow-ups</h3>'+(l.tasks.length?l.tasks.map(function(t){return'<div class="task"><span>'+esc(t.s)+'</span>'+(t.due===99?'<span class="due">No due date</span>':t.due<0?'<span class="late">'+(-t.due)+'d overdue</span>':'<span class="due">'+(t.due===0?'Due today':'Due in '+t.due+'d')+'</span>')+'</div>';}).join(''):'<p class="note">None open</p>')+
@@ -344,7 +596,7 @@ function closeLead(){$('#drawer').classList.remove('on');}
 function toast(html){$('#tmsg').innerHTML=html;$('#toast').classList.add('on');clearTimeout(window.lacT);window.lacT=setTimeout(function(){$('#toast').classList.remove('on');},6000);}
 function act(id){
   var l=S.leads.filter(function(x){return x.id===id;})[0];if(!l)return;var c=classify(l);
-  var due=new Date(Date.now()+2*864e5),iso=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
+  var due=addDays(today(),2),iso=ymd(due);
   var what=c.kind==='close'?'Mark the task “'+esc(c.task.s)+'” on '+esc(l.first)+' '+esc(l.last)+' as <b>Completed</b>.':'Create a task “Check-in: keep the lead warm” on '+esc(l.first)+' '+esc(l.last)+', assigned to you, due '+esc(due.toLocaleDateString())+'.';
   $('#confirm').innerHTML='<h2>'+esc(c.act)+'?</h2><p>'+what+'</p><p class="note">Saved in Salesforce as '+esc(ME.name)+'. Your validation rules and flows still run.</p><p class="sheet-acts"><button class="btn ghost" data-close="confirm">Cancel</button><button class="btn '+(c.kind==='checkin'?'cold':'')+'" id="doIt">'+esc(c.act)+'</button></p><p class="cerr" id="cerr" role="alert"></p>';
   $('#confirmO').classList.add('on');
@@ -355,28 +607,33 @@ function act(id){
     else{o=new sforce.SObject('Task');o.WhoId=l.id;o.OwnerId=ME.id;o.Subject='Check-in: keep the lead warm';o.ActivityDate=iso;o.Status='Not Started';o.Priority='Normal';o.Description='Created from the Lead Action Center.';}
     save(c.kind==='close'?'update':'create',o).then(function(){
       $('#confirmO').classList.remove('on');closeLead();closeBrief();
-      toast('<b>Nice work: '+esc(c.act)+' · '+esc(l.first)+' '+esc(l.last)+'</b><small>Saved in Salesforce. Refreshing your board…</small>');
-      return load();
+      toast('<b>Nice work: '+esc(c.act)+' · '+esc(l.first)+' '+esc(l.last)+'</b><small>Saved in Salesforce. Refreshing…</small>');
+      return Promise.all([load(false),loadInsights()]);
     },function(e){b.disabled=false;b.textContent='Try again';$('#cerr').textContent='Salesforce said: '+errText(e);});
   };
 }
 
 // ---------- Events ----------
+function reloadAll(first){$('#status').innerHTML='<span class="dot-live"></span>Loading from Salesforce…';return Promise.all([load(first),(first?loadFY():Promise.resolve()).then(loadInsights)]);}
 document.addEventListener('click',function(e){
-  var t=e.target,a=t.closest('[data-act]'),o=t.closest('[data-open]'),r=t.closest('[data-r]'),m=t.closest('[data-more]'),cl=t.closest('[data-close]');
-  if(t.id==='refresh'){$('#status').innerHTML='<span class="dot-live"></span>Refreshing…';load();return;}
+  var t=e.target,a=t.closest('[data-act]'),o=t.closest('[data-open]'),r=t.closest('[data-r]'),m=t.closest('[data-more]'),cl=t.closest('[data-close]'),v=t.closest('[data-view]'),pd=t.closest('[data-period]'),sc=t.closest('[data-scope]');
+  if(t.closest('#refresh')){reloadAll(false);return;}
+  if(v){var nv=v.getAttribute('data-view');if(nv!==ST.view){ST.view=nv;savePrefs();syncControls();reloadAll(false);}return;}
+  if(sc){var ns=sc.getAttribute('data-scope');if(ns!==ST.scope){ST.scope=ns;savePrefs();syncControls();reloadAll(false);}return;}
+  if(pd){ST.period=pd.getAttribute('data-period');savePrefs();syncControls();renderInsights();return;}
+  if(r){ST.region=r.getAttribute('data-r');render();renderInsights();return;}
   if(a){act(a.getAttribute('data-act'));return;}
   if(o){openLead(o.getAttribute('data-open'));return;}
   if(cl){var k=cl.getAttribute('data-close');if(k==='brief')closeBrief();else if(k==='confirm')$('#confirmO').classList.remove('on');else closeLead();return;}
   if(m){expanded[m.getAttribute('data-more')]=!expanded[m.getAttribute('data-more')];render();return;}
-  if(r){region=r.getAttribute('data-r');document.querySelectorAll('[data-r]').forEach(function(b){b.setAttribute('aria-pressed',String(b===r));});render();return;}
   if(t.id==='briefO')closeBrief();
   if(t.id==='drawer')closeLead();
   if(t.id==='confirmO')$('#confirmO').classList.remove('on');
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('#confirmO').classList.contains('on')){$('#confirmO').classList.remove('on');return;}closeLead();if($('#briefO').classList.contains('on'))closeBrief();}});
 $('#openBrief').addEventListener('click',openBrief);
-load();
+syncControls();
+reloadAll(true);
 })();
 //]]>
 </script>

@@ -5,171 +5,206 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Pipeline Dashboard</title>
 <style>
-:root{--bg:#f5f6f8;--panel:#fff;--line:#e5e7eb;--fg:#15171c;--muted:#6b7280;--soft:#f1f3f6;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--c0:#2f6fed;--c1:#93b4f8;--c2:#14a38b;--c3:#8b5cf6;--c4:#f2a93b;--c5:#e5537a;--r:14px}
+:root{--bg:#f3f3f3;--panel:#fff;--line:#e5e5e5;--line2:#c9c9c9;--fg:#181818;--muted:#706e6b;--soft:#f8f8f8;--brand:#0176d3;--brand-d:#014486;--brand-l:#eef4ff;--ok:#2e844a;--bad:#ba0517;--warn:#a96404;--c0:#0176d3;--c1:#90d0fe;--c2:#06a59a;--c3:#9050e9;--c4:#fe9339;--c5:#d83a00;--c6:#1ab9ff;--r:4px}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1360px;margin:0 auto;padding:28px 28px 48px;display:flex;flex-direction:column;gap:20px}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
-.kicker{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
-h1{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;font-size:34px;line-height:1.1;margin:0}
-.take{margin:10px 0 0;color:var(--muted);max-width:72ch;font-size:14.5px}
-.take b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
-.tabs{display:inline-flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:0 1px 2px rgba(16,24,40,.04)}
-.tab{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:7px 16px;border-radius:999px;cursor:pointer;transition:background .18s,color .18s}
-.tab:hover{color:var(--fg)}
-.tab.on{background:var(--fg);color:#fff}
-.period{font-size:12px;color:var(--muted);text-align:right;margin-top:6px}
-.refresh{appearance:none;border:0;background:none;color:var(--c0);font:inherit;font-size:12px;cursor:pointer;padding:0 0 0 8px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.kpi{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;animation:rise .45s both}
-.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,24,40,.08);border-color:#d5d9e0}
-.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bar)}
-.kpi .l{font-size:12.5px;color:var(--muted)}
-.kpi .v{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:34px;line-height:1.15;margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpi .s{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.kpi .go{position:absolute;right:14px;top:14px;font-size:12px;color:var(--muted);opacity:0;transition:opacity .18s}
-.kpi:hover .go{opacity:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:8px;min-width:0;animation:rise .5s both}
-.card h2{font-size:15.5px;font-weight:600;margin:0}
-.sub{font-size:12.5px;color:var(--muted);margin:0}
-.chart{position:relative;min-height:60px;margin-top:6px}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit}
+.top{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 2px 2px rgba(0,0,0,.05)}
+.bar1{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 20px 10px}
+.ttl{display:flex;align-items:center;gap:12px}
+.ico{width:32px;height:32px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--c3)}
+.ico svg{width:20px;height:20px;fill:#fff}
+.ttl small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.ttl h1{margin:0;font-size:18px;font-weight:700;line-height:1.25}
+.ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line2);background:#fff;color:var(--brand);border-radius:var(--r);height:32px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:#f3f3f3}
+.btn svg{width:14px;height:14px;fill:currentColor}
+.btn.icon{width:32px;padding:0;justify-content:center;color:var(--muted)}
+.btn.icon:hover{color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:var(--brand-d)}
+.grp{display:inline-flex}
+.grp .btn{border-radius:0;margin-left:-1px;color:var(--fg);font-weight:400}
+.grp .btn:first-child{border-radius:var(--r) 0 0 var(--r);margin-left:0}
+.grp .btn:last-child{border-radius:0 var(--r) var(--r) 0}
+.grp .btn.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;position:relative;z-index:1}
+.dd{position:relative}
+.menu{position:absolute;right:0;top:36px;z-index:40;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 4px 14px rgba(0,0,0,.16);min-width:330px;padding:6px 0;display:none}
+.menu.on{display:block;animation:fade .12s both}
+.menu h6{margin:0;padding:8px 14px 4px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.menu button{appearance:none;border:0;background:none;width:100%;text-align:left;padding:7px 14px 7px 32px;font-size:13px;color:var(--fg);cursor:pointer;display:flex;justify-content:space-between;gap:12px;position:relative}
+.menu button span{color:var(--muted);font-size:12px;white-space:nowrap}
+.menu button{white-space:nowrap}
+.menu button:hover{background:#f3f3f3}
+.menu button.on{color:var(--brand);font-weight:600}
+.menu button.on::before{content:"\2713";position:absolute;left:13px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.tabsbar{display:flex;gap:4px;padding:0 20px;border-top:1px solid var(--line)}
+.tab{appearance:none;border:0;background:none;padding:10px 14px 9px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--fg);border-bottom-color:var(--line2)}
+.tab.on{color:var(--fg);font-weight:700;border-bottom-color:var(--brand)}
+.tabsbar .meta{margin-left:auto;align-self:center;font-size:12px;color:var(--muted)}
+.wrap{padding:16px 20px 32px;display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 2px rgba(0,0,0,.04)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (min-width:1150px){.kpis{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.kpi{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s;min-width:0}
+.kpi:hover{background:var(--brand-l)}
+.kpi .l{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:22px;font-weight:700;margin:2px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .s{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up{color:var(--ok);font-weight:600}.dn{color:var(--bad);font-weight:600}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.s4{grid-column:span 4}.s6{grid-column:span 6}.s12{grid-column:span 12}
+@media (max-width:1180px){.s4{grid-column:span 6}}
+@media (max-width:820px){.g12 .card{grid-column:span 12}}
+.card{display:flex;flex-direction:column;min-width:0}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}
+.ch .ico{width:24px;height:24px}
+.ch .ico svg{width:15px;height:15px}
+.ch h2{margin:0;font-size:14px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .btn.icon{width:26px;height:26px;border-color:transparent}
+.ch .btn.icon:hover{border-color:var(--line2)}
+.cb{padding:4px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.sub{font-size:12px;color:var(--muted);margin:0}
+.chart{position:relative;min-height:40px;margin-top:4px}
 .chart svg{display:block;width:100%;overflow:visible}
-.chart text{font-size:12px;fill:#4b5563}
-.chart .lb{fill:var(--fg);font-weight:500}
+.chart text{font-size:12px;fill:#444}
+.chart .lb{fill:var(--fg)}
 .chart .vl{fill:var(--fg);font-variant-numeric:tabular-nums}
 .hit{cursor:pointer}
-.hit:hover .bar,.bar.hit:hover{filter:brightness(.92)}
-.bar{transform-box:fill-box;transform-origin:left center;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
-.fbar{transform-box:fill-box;transform-origin:center;animation:growc .7s cubic-bezier(.2,.8,.2,1) both}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.empty{color:var(--muted);font-size:13px;padding:18px 0}
-.closedbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);margin:6px 0 4px}
-.closedbar div{transform-origin:left;animation:grow .7s both}
-.crow{display:grid;grid-template-columns:14px 1fr auto auto 14px;gap:12px;align-items:center;padding:9px 8px;border-radius:9px;cursor:pointer;transition:background .15s}
-.crow:hover{background:var(--soft)}
-.crow i{width:10px;height:10px;border-radius:3px}
+.hit:hover .bar,.bar.hit:hover{filter:brightness(.9)}
+.hit:hover .hov{fill:rgba(1,118,211,.06)}
+.bar{transform-box:fill-box;transform-origin:left center;animation:grow .5s cubic-bezier(.2,.8,.2,1) both}
+.fbar{transform-box:fill-box;transform-origin:center;animation:growc .5s cubic-bezier(.2,.8,.2,1) both}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.empty{color:var(--muted);font-size:13px;padding:14px 0}
+.closedbar{display:flex;height:10px;border-radius:2px;overflow:hidden;background:var(--soft);margin:4px 0}
+.crow{display:grid;grid-template-columns:8px 1fr auto auto 12px;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.crow:last-child{border-bottom:0}
+.crow:hover{background:var(--brand-l)}
+.crow i{width:8px;height:28px;border-radius:2px}
 .crow .n{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-.crow .a{font-weight:600;font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
-.crow .ch{color:var(--muted)}
+.crow .a{font-weight:700;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+.crow .chv{color:var(--muted)}
+.crow small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
 .tw{overflow-x:auto}
 table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.t th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
-.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-.t tbody tr{cursor:pointer;transition:background .12s}
-.t tbody tr:hover{background:var(--soft)}
-.t tr:last-child td{border-bottom:0}
+.t th{text-align:left;font-weight:700;font-size:12px;color:var(--muted);padding:7px 8px;border-bottom:1px solid var(--line2);background:#f3f3f3;white-space:nowrap;position:sticky;top:0}
+.t td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t tbody tr{cursor:pointer}
+.t tbody tr:hover{background:var(--brand-l)}
 .t .num{text-align:right}
-.t a{color:var(--fg);text-decoration:none;font-weight:500}
-.t tbody tr:hover a{color:var(--c0)}
-.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);white-space:nowrap;background:var(--panel)}
-.pill.warn{color:var(--warn);border-color:currentColor}
-.pill.bad{color:var(--bad);border-color:currentColor}
-.pill.ok{color:var(--ok);border-color:currentColor}
-.chip{appearance:none;font:inherit;font-size:12px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
-.chip:hover{color:var(--fg);border-color:#cfd4dc}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-details.foot{font-size:12.5px;color:var(--muted)}
-details.foot summary{cursor:pointer}
-details.foot ul{margin:8px 0 0;padding-left:18px;line-height:1.7}
-#tip{position:fixed;pointer-events:none;z-index:50;background:#15171c;color:#fff;border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transition:opacity .1s;white-space:nowrap}
-#tip .k{color:#a3a9b6}
-#tip .h{font-weight:600}
-#ov{position:fixed;inset:0;z-index:40;background:rgba(17,20,28,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:24px}
-#ov.on{display:flex;animation:fade .18s both}
-.modal{background:var(--panel);border-radius:18px;width:min(1040px,100%);max-height:min(86vh,900px);display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.25);animation:pop .22s cubic-bezier(.2,.9,.3,1.2) both}
-.mh{padding:20px 22px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
-.mh h3{margin:0;font-size:19px;font-weight:600}
-.mh p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.x{appearance:none;border:0;background:var(--soft);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;color:var(--muted);flex:none}
-.x:hover{color:var(--fg)}
-.stats{display:flex;gap:28px;padding:12px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.stats div{font-size:12px;color:var(--muted)}
-.stats b{display:block;font-size:20px;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
-.mb{overflow:auto;padding:0 12px 12px}
-.mf{padding:10px 22px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-#loading{display:flex;align-items:center;gap:12px;color:var(--muted);padding:60px 0;justify-content:center}
-.spin{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--c0);animation:spin .8s linear infinite}
-.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px 16px;font-size:13px}
-.sk{height:118px;border-radius:var(--r);background:linear-gradient(90deg,#eceef2 0,#f6f7f9 50%,#eceef2 100%);background-size:200% 100%;animation:sh 1.2s infinite}
+.t a{color:var(--brand);text-decoration:none}
+.t a:hover{text-decoration:underline}
+.t .mini{display:inline-block;height:6px;border-radius:1px;background:var(--c0);vertical-align:middle;margin-right:6px}
+.t tfoot td{font-weight:700;border-top:1px solid var(--line2);border-bottom:0;background:#fafafa}
+.pill{display:inline-block;padding:0 6px;border-radius:2px;font-size:12px;background:#f3f3f3;border:1px solid var(--line);white-space:nowrap}
+.pill.warn{background:#fef1e5;border-color:#fcc890;color:#8c4b02}
+.pill.bad{background:#feded8;border-color:#fe9e95;color:#8e030f}
+.pill.ok{background:#e3f6e4;border-color:#91db8b;color:#194e31}
+.lnk{appearance:none;border:0;background:none;color:var(--brand);cursor:pointer;padding:0;font-size:12.5px}
+.lnk:hover{text-decoration:underline}
+.cf{border-top:1px solid var(--line);padding:8px 14px;text-align:center}
+#tip{position:fixed;pointer-events:none;z-index:60;background:#032d60;color:#fff;border-radius:4px;padding:7px 10px;font-size:12px;line-height:1.5;box-shadow:0 4px 12px rgba(0,0,0,.2);opacity:0;transition:opacity .1s;white-space:nowrap}
+#tip .k{color:#aacbff}
+#tip .h{font-weight:700}
+#ov{position:fixed;inset:0;z-index:50;background:rgba(8,7,7,.55);display:none;align-items:center;justify-content:center;padding:24px}
+#ov.on{display:flex;animation:fade .15s both}
+.modal{background:var(--panel);border-radius:4px;width:min(1180px,100%);max-height:min(88vh,920px);display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.3);animation:pop .18s ease-out both}
+.mh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:#fff;border-radius:4px 4px 0 0}
+.mh .tx{flex:1;min-width:0;text-align:center}
+.mh h3{margin:0;font-size:18px;font-weight:400}
+.mh p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.stats{display:flex;gap:0;border-bottom:1px solid var(--line);flex-wrap:wrap;background:#fafaf9}
+.stats div{font-size:12px;color:var(--muted);padding:10px 18px;border-right:1px solid var(--line)}
+.stats b{display:block;font-size:18px;color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums}
+.mb{overflow:auto;padding:0 0 8px}
+.mb .chart{margin:12px 18px}
+.mf{padding:10px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f3f3f3;border-radius:0 0 4px 4px}
+.defs{padding:6px 22px 14px;line-height:1.6}
+.defs dt{font-weight:700;margin-top:10px}
+.defs dd{margin:0;color:#444}
+.err{background:#feded8;border:1px solid #fe9e95;color:#8e030f;border-radius:4px;padding:10px 14px}
+.note{background:#fef1e5;border:1px solid #fcc890;color:#8c4b02;border-radius:4px;padding:8px 14px;font-size:12.5px}
+.sk{height:76px;background:linear-gradient(90deg,#eee 0,#f7f7f7 50%,#eee 100%);background-size:200% 100%;animation:sh 1.2s infinite;border-right:1px solid var(--line)}
 [hidden]{display:none!important}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes growc{from{transform:scaleX(.05);opacity:0}to{transform:scaleX(1)}}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 @keyframes sh{to{background-position:-200% 0}}
-@media (max-width:640px){.wrap{padding:18px 14px 36px}h1{font-size:27px}.kpi .v{font-size:28px}}
+@media (max-width:640px){.bar1,.wrap{padding-left:12px;padding-right:12px}.tabsbar{padding:0 8px;overflow-x:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
+<div class="top">
+  <div class="bar1">
+    <div class="ttl">
+      <span class="ico"><svg viewBox="0 0 16 16"><path d="M2 13h2.5V8H2zm4 0h2.5V3H6zm4 0h2.5V6H10zM1 14.5h14V15H1z"/></svg></span>
+      <div><small>Sales Analytics</small><h1>Pipeline Dashboard</h1></div>
+    </div>
+    <div class="ctrls">
+      <div class="dd">
+        <button class="btn" id="perBtn" title="Change period"><svg viewBox="0 0 16 16"><path d="M4 1h1.5v2h5V1H12v2h2v11H2V3h2zM3.5 6.5v6h9v-6z"/></svg><span id="perTxt">This quarter</span><svg viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6z"/></svg></button>
+        <div class="menu" id="perMenu"></div>
+      </div>
+      <div class="grp" id="scope"><button class="btn" data-scope="period" title="Open deals with a close date in the selected period">Closing in period</button><button class="btn" data-scope="all" title="Every open deal, whatever its close date">All open</button></div>
+      <button class="btn icon" id="refresh" title="Refresh"><svg viewBox="0 0 16 16"><path d="M13.6 2.4v4.1H9.5l1.6-1.6A4.3 4.3 0 0 0 3.8 7.2H2.3a5.8 5.8 0 0 1 9.9-3.4zM2.4 13.6V9.5h4.1l-1.6 1.6a4.3 4.3 0 0 0 7.3-2.3h1.5a5.8 5.8 0 0 1-9.9 3.4z"/></svg></button>
+      <button class="btn icon" id="info" title="How the numbers are calculated"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm-.8 6v5h1.6V7zm.8-3a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></button>
+    </div>
+  </div>
+  <div class="tabsbar" id="tabs">
+    <button class="tab" data-view="US">US</button>
+    <button class="tab" data-view="UK">UK</button>
+    <button class="tab" data-view="All">All regions</button>
+    <button class="tab" data-view="Mine">My pipeline</button>
+    <span class="meta" id="meta">Loading…</span>
+  </div>
+</div>
+
 <div class="wrap" id="app">
-  <header class="head">
-    <div>
-      <p class="kicker">Prolifics · Salesforce pipeline</p>
-      <h1>Pipeline from MQL to close</h1>
-      <p class="take" id="take">Loading live data from Salesforce…</p>
-    </div>
-    <div>
-      <div class="tabs" role="tablist" id="tabs">
-        <button class="tab" data-view="US">US</button>
-        <button class="tab" data-view="UK">UK</button>
-        <button class="tab" data-view="All">All regions</button>
-        <button class="tab" data-view="Mine">My pipeline</button>
-      </div>
-      <div class="period"><span id="period"></span><button class="refresh" id="refresh" title="Reload from Salesforce">↻ Refresh</button></div>
-    </div>
-  </header>
-
   <div id="error" class="err" hidden="hidden"></div>
+  <div id="pnote" class="note" hidden="hidden"></div>
 
-  <section class="kpis" id="kpis"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></section>
+  <section class="panel kpis" id="kpis"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></section>
 
-  <div id="body" hidden="hidden">
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="grid">
-        <article class="card"><h2>Lead to Opportunity funnel</h2><p class="sub">Leads created this fiscal quarter, by the furthest step reached. Click a step to see the leads.</p><div class="chart" id="funnel"></div></article>
-        <article class="card"><h2>Pipeline by stage</h2><p class="sub">Open opportunities. Click a stage to filter the deal list; double-click to see every deal.</p>
-          <div class="legend"><span><i style="background:var(--c1)"></i>Open amount</span><span><i style="background:var(--c0)"></i>Weighted (amount × probability)</span></div>
-          <div class="chart" id="stages"></div></article>
-      </div>
-      <div class="grid">
-        <article class="card"><h2>Region split</h2><p class="sub" id="regionSub"></p><div class="legend" id="stepLegend"></div><div class="chart" id="regions"></div></article>
-        <article class="card"><h2>Won, lost and dead</h2><p class="sub">Opportunities closed this fiscal quarter. Click an outcome for the deals.</p><div id="closed"></div></article>
-      </div>
-      <div class="grid" data-views="US All">
-        <article class="card"><h2>Pipeline by hunter</h2><p class="sub">Open amount per opportunity owner</p><div class="chart" id="owners"></div></article>
-        <article class="card" data-views="US"><h2>Pipeline by Client Partner</h2><p class="sub">Open amount per Client Partner on the deal's Pursuit</p><div class="chart" id="partners"></div></article>
-        <article class="card" data-views="All"><h2>Pipeline by practice</h2><p class="sub">Open amount per practice; blank shown as Not set</p><div class="chart" id="practicesAll"></div></article>
-      </div>
-      <div class="grid" data-views="UK">
-        <article class="card"><h2>MQL to SQL by lead source</h2><p class="sub">UK leads this quarter: which sources turn into SQLs and pipeline</p><div class="chart" id="sources"></div></article>
-        <article class="card"><h2>Pipeline by practice</h2><p class="sub">Open UK amount per practice; blank shown as Not set</p><div class="chart" id="practices"></div></article>
-      </div>
-      <div class="grid" data-views="Mine">
-        <article class="card"><h2>My MQLs waiting</h2><p class="sub">My leads in New, MQL or Contacted (quality check), oldest first</p><div class="tw"><table class="t"><thead><tr><th>Lead</th><th>Company</th><th>Status</th><th>Region</th><th class="num">Days waiting</th></tr></thead><tbody id="waiting"></tbody></table></div></article>
-        <article class="card"><h2>Stuck deals</h2><p class="sub">My open deals with no stage change for 30 days or more</p><div class="tw"><table class="t"><thead><tr><th>Opportunity</th><th>Stage</th><th class="num">Amount</th><th class="num">Days in stage</th></tr></thead><tbody id="stuck"></tbody></table></div></article>
-      </div>
-      <article class="card">
-        <div class="row"><div><h2>Open deals</h2><p class="sub" id="dealsSub"></p></div>
-          <div style="display:flex;gap:8px"><button class="chip" id="clearStage" hidden="hidden">Clear stage filter ✕</button><button class="chip" id="allDeals">See all deals ↗</button></div></div>
-        <div class="tw"><table class="t"><thead><tr><th>Opportunity</th><th>Account</th><th>Stage</th><th>Region</th><th>Owner</th><th>Close date</th><th class="num">Amount</th><th class="num">Weighted</th></tr></thead><tbody id="deals"></tbody></table></div>
-      </article>
-      <details class="foot">
-        <summary>How these numbers are worked out</summary>
-        <ul>
-          <li><b>MQL</b>: a Lead created in Salesforce this fiscal quarter. HubSpot pushes a lead into Salesforce when it becomes an MQL, so the created date is the MQL date.</li>
-          <li><b>Funnel steps</b> come from Lead Status: New and MQL = MQL; Contacted = Quality check; SQL = SQL; converted = Converted to Opportunity. Nurturing and Disqualified count as returned to nurture.</li>
-          <li><b>Region</b> comes from the Lead's Country, and the Account's Billing Country for opportunities.</li>
-          <li><b>Weighted pipeline</b> is Amount × stage probability (Salesforce Expected Revenue).</li>
-          <li><b>My pipeline</b> shows leads and opportunities owned by whoever is viewing this page.</li>
-          <li>Every number is read live from Salesforce with your own access, each time the page opens or you press Refresh.</li>
-        </ul>
-      </details>
+  <div id="body" hidden="hidden" style="display:flex;flex-direction:column;gap:12px">
+    <div class="g12">
+      <article class="panel card s4"><div class="ch"><span class="ico" style="background:#0176d3"><svg viewBox="0 0 16 16"><path d="M1.5 2.5h13l-5 6v5l-3-1.5V8.5z"/></svg></span><h2>Lead to opportunity funnel</h2><button class="btn icon" data-expand="funnel" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub" id="funnelSub"></p><div class="chart" id="funnel"></div></div></article>
+      <article class="panel card s4"><div class="ch"><span class="ico" style="background:#9050e9"><svg viewBox="0 0 16 16"><path d="M1 2h9v2.5H1zm0 4.7h13v2.5H1zm0 4.8h6V14H1z"/></svg></span><h2>Pipeline by stage</h2><button class="btn icon" data-expand="stages" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><div class="legend"><span><i style="background:var(--c1)"></i>Amount</span><span><i style="background:var(--c0)"></i>Weighted</span></div><div class="chart" id="stages"></div></div></article>
+      <article class="panel card s4"><div class="ch"><span class="ico" style="background:#2e844a"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm0 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM8 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></span><h2>Forecast</h2><button class="btn icon" data-expand="forecast" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub" id="fcSub"></p><div class="chart" id="forecast"></div></div></article>
     </div>
+    <div class="g12">
+      <article class="panel card s4"><div class="ch"><span class="ico" style="background:#ba0517"><svg viewBox="0 0 16 16"><path d="M8 1.5l7 12.5H1zM7.2 6v4h1.6V6zm0 5v1.6h1.6V11z"/></svg></span><h2>Deals needing attention</h2><button class="btn icon" data-expand="risk" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><div id="risk"></div></div></article>
+      <article class="panel card s4"><div class="ch"><span class="ico" style="background:#06a59a"><svg viewBox="0 0 16 16"><path d="M6.2 11.6L2.4 7.8l1.2-1.2 2.6 2.6 6.2-6.2 1.2 1.2z"/></svg></span><h2>Won, lost and dead</h2><button class="btn icon" data-expand="closed" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub" id="closedSub"></p><div id="closed"></div></div></article>
+      <article class="panel card s4"><div class="ch"><span class="ico" style="background:#1ab9ff"><svg viewBox="0 0 16 16"><path d="M2 14V5l4-2v3l4-2v3l4-2v9z"/></svg></span><h2>Pipeline by industry</h2><button class="btn icon" data-expand="industry" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><div class="chart" id="industry"></div></div></article>
+    </div>
+    <div class="g12">
+      <article class="panel card s6"><div class="ch"><span class="ico" style="background:#fe9339"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm4.6 6.2a4.7 4.7 0 0 0-2-3.3c.2.7 0 1.6-.8 1.8-.9.3-.4 1.4-1.4 1.6-.8.1-1.3.9-.6 1.6.8.8.2 2 1 2.6.6.4 1.4.1 1.8-.5.7-.9 1.8-1.1 2-3.8zM3.4 7.6a4.7 4.7 0 0 0 3.4 5.2c-.4-.8-.1-1.9-.9-2.4-.9-.6-1.6-1.3-1.2-2.4.2-.7-.6-.9-1.3-.4z"/></svg></span><h2>Region split</h2><button class="btn icon" data-expand="regions" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub" id="regionSub"></p><div class="legend" id="stepLegend"></div><div class="chart" id="regions"></div></div></article>
+      <article class="panel card s6" data-views="US All"><div class="ch"><span class="ico" style="background:#0176d3"><svg viewBox="0 0 16 16"><path d="M8 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2.5 14c0-3 2.5-4.5 5.5-4.5s5.5 1.5 5.5 4.5z"/></svg></span><h2>Pipeline by hunter</h2><button class="btn icon" data-expand="owners" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><div class="chart" id="owners"></div></div></article>
+      <article class="panel card s6" data-views="UK"><div class="ch"><span class="ico" style="background:#0176d3"><svg viewBox="0 0 16 16"><path d="M1.5 2.5h13l-5 6v5l-3-1.5V8.5z"/></svg></span><h2>MQL to SQL by lead source</h2><button class="btn icon" data-expand="sources" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><div class="chart" id="sources"></div></div></article>
+      <article class="panel card s6" data-views="Mine"><div class="ch"><span class="ico" style="background:#ba0517"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm-.8 3v4.6l3.4 2 .8-1.3-2.6-1.6V4z"/></svg></span><h2>My MQLs waiting</h2><button class="btn icon" data-expand="waiting" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><div class="tw"><table class="t"><thead><tr><th>Lead</th><th>Company</th><th>Status</th><th class="num">Days waiting</th></tr></thead><tbody id="waiting"></tbody></table></div></div></article>
+    </div>
+    <div class="g12" data-views="US All UK Mine">
+      <article class="panel card s6" data-views="US"><div class="ch"><span class="ico" style="background:#d83a00"><svg viewBox="0 0 16 16"><path d="M5.5 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm5.5 1a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM1 13.5C1 11 3 9.5 5.5 9.5S10 11 10 13.5zm10.5 0c0-1.5-.5-2.7-1.4-3.6 2.4-.4 4.9.8 4.9 3.6z"/></svg></span><h2>Pipeline by Client Partner</h2><button class="btn icon" data-expand="partners" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><div class="chart" id="partners"></div></div></article>
+      <article class="panel card s6" data-views="All UK"><div class="ch"><span class="ico" style="background:#06a59a"><svg viewBox="0 0 16 16"><path d="M2 2h5v5H2zm7 0h5v5H9zM2 9h5v5H2zm7 0h5v5H9z"/></svg></span><h2>Pipeline by practice</h2><button class="btn icon" data-expand="practices" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><div class="chart" id="practices"></div></div></article>
+      <article class="panel card s6" data-views="Mine"><div class="ch"><span class="ico" style="background:#fe9339"><svg viewBox="0 0 16 16"><path d="M3 2h10v3H3zm-1 4.5h12V14H2zm3 2v1.5h6V8.5z"/></svg></span><h2>Stuck deals</h2><button class="btn icon" data-expand="stuck" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub">No stage change for 30 days or more</p><div class="tw"><table class="t"><thead><tr><th>Opportunity</th><th>Stage</th><th class="num">Amount</th><th class="num">Days</th></tr></thead><tbody id="stuck"></tbody></table></div></div></article>
+    </div>
+    <div class="g12">
+      <article class="panel card s6"><div class="ch"><span class="ico" style="background:#d83a00"><svg viewBox="0 0 16 16"><path d="M2 6h3v4H2zm3.5-.5L13 2v12l-7.5-3.5zM3 10.5h2l1 3.5H4z"/></svg></span><h2>Lead source performance</h2><button class="btn icon" data-expand="srcTable" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub" id="srcSub"></p>
+        <div class="tw"><table class="t"><thead><tr><th>Source</th><th class="num">MQLs</th><th class="num">Conv. %</th><th class="num">Pipeline created</th><th class="num">Won</th></tr></thead><tbody id="srcTable"></tbody></table></div></div><div class="cf" id="srcMore"></div></article>
+      <article class="panel card s6"><div class="ch"><span class="ico" style="background:#9050e9"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zm1 3.5h10l-1 7.5H4z"/></svg></span><h2>Campaign performance</h2><button class="btn icon" data-expand="campTable" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div><div class="cb"><p class="sub" id="campSub"></p>
+        <div class="tw"><table class="t"><thead><tr><th>Campaign</th><th class="num">Pipeline</th><th class="num">Won</th><th class="num">Cost</th><th class="num">ROI</th></tr></thead><tbody id="campTable"></tbody></table></div></div><div class="cf" id="campMore"></div></article>
+    </div>
+    <article class="panel card">
+      <div class="ch"><span class="ico" style="background:#fe9339"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zm0 4h12v2H2zm0 4h12v2H2z"/></svg></span><h2 id="dealsTtl">Open deals</h2><button class="btn" id="clearStage" hidden="hidden">Clear stage filter</button><button class="btn icon" data-expand="deals" title="Open in popup"><svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg></button></div>
+      <div class="cb"><p class="sub" id="dealsSub"></p><div class="tw"><table class="t"><thead><tr><th>Opportunity</th><th>Account</th><th>Stage</th><th>Forecast</th><th>Region</th><th>Owner</th><th>Close date</th><th class="num">Prob.</th><th class="num">Amount</th><th class="num">Weighted</th></tr></thead><tbody id="deals"></tbody></table></div></div>
+      <div class="cf" id="dealsMore"></div>
+    </article>
   </div>
 </div>
 
@@ -188,12 +223,22 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
   'use strict';
   var STEPS = ['1. MQL', '2. Quality check', '3. SQL', '4. Converted to Opportunity', '5. Returned to nurture'];
   var SHORT = { '1. MQL': 'MQL', '2. Quality check': 'Quality check', '3. SQL': 'SQL', '4. Converted to Opportunity': 'Converted', '5. Returned to nurture': 'Nurture' };
-  var STEP_COLORS = ['#2f6fed', '#14a38b', '#8b5cf6', '#f2a93b', '#b8c0cc'];
+  var STEP_COLORS = ['#0176d3', '#1ab9ff', '#9050e9', '#06a59a', '#c9c9c9'];
   var REACH = { 'MQL': STEPS, 'Quality check': [STEPS[1], STEPS[2], STEPS[3]], 'SQL': [STEPS[2], STEPS[3]], 'Converted': [STEPS[3]] };
   var VIEW_NAME = { US: 'US', UK: 'UK', All: 'All regions', Mine: 'My pipeline' };
+  var FC_COLORS = { 'Closed Won': '#2e844a', 'Commit': '#0176d3', 'Best Case': '#1ab9ff', 'Pipeline': '#90d0fe', 'Omitted': '#c9c9c9' };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var PERIODS = [
+    { g: 'Month', items: [['TM', 'This month'], ['LM', 'Last month']] },
+    { g: 'Fiscal quarter', items: [['L2Q', 'Last 2 quarters'], ['LQ', 'Last quarter'], ['TQ', 'This quarter'], ['NQ', 'Next quarter'], ['N2Q', 'Next 2 quarters']] },
+    { g: 'Fiscal year', items: [['LFY', 'Last fiscal year'], ['TFY', 'This fiscal year'], ['NFY', 'Next fiscal year']] }
+  ];
+  var PNAME = {}; PERIODS.forEach(function (g) { g.items.forEach(function (it) { PNAME[it[0]] = it[1]; }); });
+  var ICON_EXPAND = '<svg viewBox="0 0 16 16"><path d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14z"/></svg>';
   var ME = String(window.PD_ME || '').slice(0, 15);
-  var S = { view: 'US', stage: null, leads: [], opps: [], cp: {}, stageOrder: {} };
-  var acts = {}, actN = 0;
+  var FY = { start: 4, useStart: false };
+  var S = { view: 'US', period: 'TQ', scope: 'period', stage: null, leads: [], opps: [], cp: {}, stageOrder: {}, camp: {}, ind: {}, loadedAt: null };
+  var acts = {}, actN = 0, EXP = {}, stack = [];
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -201,14 +246,15 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
   function money(v) { v = +v || 0; var a = Math.abs(v); if (a >= 1e6) return '$' + (v / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M'; if (a >= 1e3) return '$' + Math.round(v / 1e3) + 'K'; return '$' + Math.round(v); }
   function moneyFull(v) { return '$' + Math.round(+v || 0).toLocaleString('en-US'); }
   function int(v) { return (+v || 0).toLocaleString('en-US'); }
-  function pct(v) { return (v == null || isNaN(v)) ? '—' : Math.round(v * 100) + '%'; }
+  function pct(v) { return (v == null || isNaN(v) || !isFinite(v)) ? '—' : Math.round(v * 100) + '%'; }
   function sum(a, f) { var t = 0; for (var i = 0; i < a.length; i++) t += f(a[i]) || 0; return t; }
+  function amt(r) { return r.Amount; }
+  function wt(r) { return r.Weighted; }
   function same(id) { return String(id || '').slice(0, 15) === ME; }
   function inView(r, v) { return v === 'All' ? true : v === 'Mine' ? same(r.OwnerId) : r.Region === v; }
   function group(a, f) { var m = {}, order = []; a.forEach(function (r) { var k = f(r); if (!m[k]) { m[k] = []; order.push(k); } m[k].push(r); }); return order.map(function (k) { return { key: k, rows: m[k] }; }); }
   function fmtDate(s) { if (!s) return '—'; var d = new Date(String(s).slice(0, 10) + 'T00:00:00Z'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
   function daysSince(s) { return s ? Math.floor((Date.now() - new Date(s).getTime()) / 864e5) : 0; }
-  function quarter() { var n = new Date(), q = Math.floor(n.getMonth() / 3); return { q: q + 1, y: n.getFullYear(), start: new Date(n.getFullYear(), q * 3, 1), end: new Date(n.getFullYear(), q * 3 + 3, 0) }; }
   function act(fn) { var k = 'a' + (++actN); acts[k] = fn; return k; }
   function tipAttr(lines) { return ' data-tip="' + esc(JSON.stringify(lines)) + '"'; }
   var LX = (function () {
@@ -218,9 +264,56 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
     return function (obj, id) { return base + '/lightning/r/' + obj + '/' + id + '/view'; };
   })();
   var ctx = document.createElement('canvas').getContext('2d');
-  function tw(strings, weight) { ctx.font = (weight || 400) + ' 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif'; var w = 0; strings.forEach(function (s) { w = Math.max(w, ctx.measureText(String(s)).width); }); return w; }
+  function tw(strings, weight) { ctx.font = (weight || 400) + ' 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif'; var w = 0; strings.forEach(function (s) { w = Math.max(w, ctx.measureText(String(s)).width); }); return w; }
   function widthOf(el) { return Math.max(260, el.clientWidth || 420); }
   function empty(el, t) { el.innerHTML = '<div class="empty">' + esc(t) + '</div>'; }
+
+  // ---------- dates & fiscal periods ----------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dkey(s) { if (!s) return ''; s = String(s); return s.length <= 10 ? s : ymd(new Date(s)); }
+  function parseKey(k) { return new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)); }
+  function addM(d, k) { return new Date(d.getFullYear(), d.getMonth() + k, 1); }
+  function addD(d, k) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + k); }
+  function fmo(d) { return (d.getMonth() - (FY.start - 1) + 12) % 12; }
+  function fyStart(d) { return new Date(d.getFullYear(), d.getMonth() - fmo(d), 1); }
+  function fqStart(d) { return new Date(d.getFullYear(), d.getMonth() - (fmo(d) % 3), 1); }
+  function fyName(d) { var y = fyStart(d).getFullYear(); return (FY.start === 1 || FY.useStart) ? y : y + 1; }
+  function fyLabel(d) { return 'FY' + String(fyName(d)).slice(2); }
+  function fqLabel(d) { return 'Q' + (Math.floor(fmo(d) / 3) + 1) + ' ' + fyLabel(d); }
+  function dShort(d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function dLong(d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function inR(k, a, b) { return !!k && k >= a && k < b; }
+  function today() { var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+
+  function range(code) {
+    var t = today(), m0 = new Date(t.getFullYear(), t.getMonth(), 1), q0 = fqStart(t), f0 = fyStart(t), r;
+    switch (code) {
+      case 'TM': r = { s: m0, e: addM(m0, 1), n: 1 }; break;
+      case 'LM': r = { s: addM(m0, -1), e: m0, n: 1 }; break;
+      case 'L2Q': r = { s: addM(q0, -6), e: q0, n: 6 }; break;
+      case 'LQ': r = { s: addM(q0, -3), e: q0, n: 3 }; break;
+      case 'NQ': r = { s: addM(q0, 3), e: addM(q0, 6), n: 3 }; break;
+      case 'N2Q': r = { s: addM(q0, 3), e: addM(q0, 9), n: 6 }; break;
+      case 'LFY': r = { s: addM(f0, -12), e: f0, n: 12 }; break;
+      case 'TFY': r = { s: f0, e: addM(f0, 12), n: 12 }; break;
+      case 'NFY': r = { s: addM(f0, 12), e: addM(f0, 24), n: 12 }; break;
+      default: code = 'TQ'; r = { s: q0, e: addM(q0, 3), n: 3 };
+    }
+    r.code = code; r.ps = addM(r.s, -r.n);
+    r.S = ymd(r.s); r.E = ymd(r.e); r.PS = ymd(r.ps); r.PE = r.S;
+    var last = addD(r.e, -1);
+    r.span = (r.s.getFullYear() === last.getFullYear() ? dShort(r.s) : dLong(r.s)) + ' – ' + dLong(last);
+    r.name = {
+      TM: MONTHS[r.s.getMonth()] + ' ' + r.s.getFullYear(), LM: MONTHS[r.s.getMonth()] + ' ' + r.s.getFullYear(),
+      L2Q: fqLabel(r.s) + ' – ' + fqLabel(addM(r.s, 3)), LQ: fqLabel(r.s), TQ: fqLabel(r.s), NQ: fqLabel(r.s), N2Q: fqLabel(r.s) + ' – ' + fqLabel(addM(r.s, 3)),
+      LFY: fyLabel(r.s), TFY: fyLabel(r.s), NFY: fyLabel(r.s)
+    }[code];
+    r.short = { TM: 'this month', LM: 'last month' }[code] || ('in ' + r.name);
+    r.prior = { TM: 'last month', LM: 'prior month', LQ: 'prior quarter', TQ: 'last quarter', NQ: 'this quarter', L2Q: 'prior 2 quarters', N2Q: 'previous 2 quarters', LFY: 'prior year', TFY: 'last FY', NFY: 'this FY' }[code];
+    r.future = r.s > t; r.past = r.e <= t;
+    return r;
+  }
 
   // ---------- Salesforce ----------
   function query(soql) {
@@ -240,253 +333,432 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
   function rel(r, a, b) { return r[a] && r[a][b] != null ? r[a][b] : null; }
   function bool(v) { return v === true || v === 'true'; }
   function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function id15(v) { return String(v || '').slice(0, 15); }
   function errText(e) { if (!e) return 'Unknown error'; if (e.faultstring) return e.faultstring; if (e.message) return e.message; try { return JSON.stringify(e).slice(0, 400); } catch (x) { return String(e); } }
 
   function load() {
-    $('error').hidden = true;
+    $('error').hidden = true; $('meta').textContent = 'Loading…';
     var Q = [
-      query("SELECT Id, Name, Company, Status, LeadSource, Pipeline_Region__c, Pipeline_Funnel_Step__c, OwnerId, Owner.Name, CreatedDate, IsConverted FROM Lead WHERE CreatedDate = THIS_FISCAL_QUARTER ORDER BY CreatedDate LIMIT 5000"),
-      query("SELECT Id, Name, Account.Name, StageName, Amount, Probability, ExpectedRevenue, CloseDate, IsClosed, IsWon, Pipeline_Region__c, Practice__c, LeadSource, OwnerId, Owner.Name, LastStageChangeDate, CreatedDate FROM Opportunity WHERE IsClosed = false OR CloseDate = THIS_FISCAL_QUARTER ORDER BY Amount DESC NULLS LAST LIMIT 5000"),
+      query("SELECT Id, Name, Company, Status, LeadSource, Pipeline_Region__c, Pipeline_Funnel_Step__c, OwnerId, Owner.Name, CreatedDate, IsConverted FROM Lead WHERE CreatedDate = LAST_N_FISCAL_YEARS:2 OR CreatedDate = THIS_FISCAL_YEAR ORDER BY CreatedDate LIMIT 20000"),
+      query("SELECT Id, Name, AccountId, Account.Name, StageName, ForecastCategoryName, Amount, Probability, ExpectedRevenue, CloseDate, IsClosed, IsWon, Pipeline_Region__c, Practice__c, LeadSource, CampaignId, OwnerId, Owner.Name, LastStageChangeDate, CreatedDate FROM Opportunity WHERE IsClosed = false OR CloseDate = LAST_N_FISCAL_YEARS:2 OR CloseDate = THIS_FISCAL_YEAR OR CloseDate = NEXT_FISCAL_YEAR OR CreatedDate = LAST_N_FISCAL_YEARS:2 OR CreatedDate = THIS_FISCAL_YEAR ORDER BY Amount DESC NULLS LAST LIMIT 20000"),
       query("SELECT Opportunity__c, Client_Partner__r.Name FROM Pursuit__c WHERE Opportunity__c != null LIMIT 5000").catch(function () { return []; }),
-      query("SELECT ApiName, SortOrder FROM OpportunityStage WHERE IsActive = true ORDER BY SortOrder").catch(function () { return []; })
+      query("SELECT ApiName, SortOrder FROM OpportunityStage WHERE IsActive = true ORDER BY SortOrder").catch(function () { return []; }),
+      query("SELECT FiscalYearStartMonth, UsesStartDateAsFiscalYearName FROM Organization").catch(function () { return []; }),
+      query("SELECT Id, Name, Type, ActualCost, BudgetedCost FROM Campaign ORDER BY CreatedDate DESC LIMIT 2000").catch(function () { return []; }),
+      query("SELECT Id, Industry FROM Account WHERE Id IN (SELECT AccountId FROM Opportunity) LIMIT 10000").catch(function () { return []; })
     ];
     return Promise.all(Q).then(function (res) {
-      S.leads = res[0].map(function (r) { return { Id: r.Id, Name: r.Name, Company: r.Company, Status: r.Status, LeadSource: r.LeadSource || 'Not set', Region: r.Pipeline_Region__c || 'Others', Step: r.Pipeline_Funnel_Step__c, OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name'), CreatedDate: r.CreatedDate, IsConverted: bool(r.IsConverted) }; });
-      S.opps = res[1].map(function (r) { return { Id: r.Id, Name: r.Name, Account: rel(r, 'Account', 'Name'), StageName: r.StageName, Amount: num(r.Amount), Weighted: num(r.ExpectedRevenue), Probability: num(r.Probability), CloseDate: r.CloseDate, IsClosed: bool(r.IsClosed), IsWon: bool(r.IsWon), Region: r.Pipeline_Region__c || 'Others', Practice: r.Practice__c || 'Not set', OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name') || 'No owner', LastStage: r.LastStageChangeDate || r.CreatedDate }; });
-      S.cp = {}; res[2].forEach(function (p) { S.cp[String(p.Opportunity__c).slice(0, 15)] = rel(p, 'Client_Partner__r', 'Name') || 'No Client Partner'; });
+      if (res[4][0]) { FY.start = +res[4][0].FiscalYearStartMonth || 1; FY.useStart = bool(res[4][0].UsesStartDateAsFiscalYearName); }
+      S.leads = res[0].map(function (r) { return { Id: r.Id, Name: r.Name, Company: r.Company, Status: r.Status, LeadSource: r.LeadSource || 'Not set', Region: r.Pipeline_Region__c || 'Others', Step: r.Pipeline_Funnel_Step__c, OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name'), CreatedDate: r.CreatedDate, CK: dkey(r.CreatedDate), IsConverted: bool(r.IsConverted) }; });
+      S.opps = res[1].map(function (r) { return { Id: r.Id, Name: r.Name, AccountId: id15(r.AccountId), Account: rel(r, 'Account', 'Name'), StageName: r.StageName, Forecast: r.ForecastCategoryName || 'Not set', Amount: num(r.Amount), Weighted: num(r.ExpectedRevenue), Probability: num(r.Probability), CloseDate: dkey(r.CloseDate), IsClosed: bool(r.IsClosed), IsWon: bool(r.IsWon), Region: r.Pipeline_Region__c || 'Others', Practice: r.Practice__c || 'Not set', LeadSource: r.LeadSource || 'Not set', CampaignId: id15(r.CampaignId), OwnerId: r.OwnerId, Owner: rel(r, 'Owner', 'Name') || 'No owner', LastStage: r.LastStageChangeDate || r.CreatedDate, CK: dkey(r.CreatedDate) }; });
+      S.cp = {}; res[2].forEach(function (p) { S.cp[id15(p.Opportunity__c)] = rel(p, 'Client_Partner__r', 'Name') || 'No Client Partner'; });
       S.stageOrder = {}; res[3].forEach(function (s) { S.stageOrder[s.ApiName] = +s.SortOrder; });
+      S.camp = {}; res[5].forEach(function (c) { S.camp[id15(c.Id)] = { Name: c.Name, Type: c.Type, Cost: num(c.ActualCost), Budget: num(c.BudgetedCost) }; });
+      S.ind = {}; res[6].forEach(function (a) { S.ind[id15(a.Id)] = a.Industry || 'Not set'; });
+      S.loadedAt = new Date();
       $('body').hidden = false;
-      render();
+      buildMenu(); render();
     }).catch(function (e) {
       var t = errText(e);
       var hint = /Pipeline_Region__c|Pipeline_Funnel_Step__c|No such column|INVALID_FIELD/i.test(t) ? ' You may need the "Pipeline Dashboards Field Access" permission set. Ask your Salesforce admin.' : '';
       $('error').textContent = 'Could not load data from Salesforce: ' + t + hint;
-      $('error').hidden = false; $('kpis').innerHTML = ''; $('take').textContent = '—';
+      $('error').hidden = false; $('kpis').innerHTML = ''; $('meta').textContent = '';
     });
   }
 
-  // ---------- popup ----------
+  // ---------- popups ----------
+  function showModal(h) {
+    var ov = $('ov');
+    if (ov.classList.contains('on')) stack.push($('modal').innerHTML); else stack = [];
+    $('modal').innerHTML = h.replace('%BACK%', stack.length ? '<button class="btn" data-back="1">‹ Back</button>' : '<span style="width:32px"></span>');
+    ov.classList.add('on'); hideTip(); closeMenu();
+  }
+  function back() { if (!stack.length) return closeModal(); $('modal').innerHTML = stack.pop(); }
+  function closeModal() { $('ov').classList.remove('on'); stack = []; }
+  function frame(title, sub, statsHtml, bodyHtml, foot) {
+    return '<div class="mh">%BACK%<div class="tx"><h3>' + esc(title) + '</h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div><button class="btn icon" data-close="1" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3.5 2.4L8 6.9l4.5-4.5 1.1 1.1L9.1 8l4.5 4.5-1.1 1.1L8 9.1l-4.5 4.5-1.1-1.1L6.9 8 2.4 3.5z"/></svg></button></div>' +
+      (statsHtml ? '<div class="stats">' + statsHtml + '</div>' : '') + '<div class="mb">' + bodyHtml + '</div><div class="mf"><span>' + (foot || '') + '</span><button class="btn" data-close="1">Close</button></div>';
+  }
+  function st(label, v) { return '<div><b>' + v + '</b>' + esc(label) + '</div>'; }
   function openList(title, sub, rows, kind) {
-    var isOpp = kind === 'opp';
-    var total = isOpp ? sum(rows, function (r) { return r.Amount; }) : 0;
-    var wt = isOpp ? sum(rows, function (r) { return r.Weighted; }) : 0;
-    var h = '<div class="mh"><div><h3>' + esc(title) + '</h3><p>' + esc(sub || '') + '</p></div><button class="x" data-close="1" aria-label="Close">✕</button></div>';
-    h += '<div class="stats"><div><b>' + int(rows.length) + '</b>' + (isOpp ? 'opportunities' : 'leads') + '</div>';
-    if (isOpp) h += '<div><b>' + moneyFull(total) + '</b>amount</div><div><b>' + moneyFull(wt) + '</b>weighted</div>';
-    else { var c = rows.filter(function (r) { return r.IsConverted; }).length; h += '<div><b>' + int(c) + '</b>converted</div><div><b>' + pct(rows.length ? c / rows.length : null) + '</b>conversion</div>'; }
-    h += '</div><div class="mb">';
-    if (!rows.length) h += '<div class="empty" style="padding:24px 10px">Nothing to show.</div>';
+    var isOpp = kind === 'opp', s = st(isOpp ? 'opportunities' : 'leads', int(rows.length));
+    if (isOpp) { var total = sum(rows, amt); s += st('amount', moneyFull(total)) + st('weighted', moneyFull(sum(rows, wt))) + st('average deal', money(rows.length ? total / rows.length : 0)); }
+    else { var c = rows.filter(function (r) { return r.IsConverted; }).length; s += st('converted', int(c)) + st('conversion', pct(rows.length ? c / rows.length : null)); }
+    var h = '';
+    if (!rows.length) h = '<div class="empty" style="padding:24px">No records.</div>';
     else {
-      h += '<table class="t"><thead><tr>' + (isOpp ? '<th>Opportunity</th><th>Account</th><th>Stage</th><th>Region</th><th>Owner</th><th>Close date</th><th class="num">Amount</th><th class="num">Weighted</th>' : '<th>Lead</th><th>Company</th><th>Status</th><th>Step</th><th>Source</th><th>Region</th><th>Owner</th><th>Created</th>') + '</tr></thead><tbody>';
+      h = '<table class="t"><thead><tr>' + (isOpp ? '<th>Opportunity</th><th>Account</th><th>Stage</th><th>Forecast</th><th>Region</th><th>Owner</th><th>Source</th><th>Close date</th><th class="num">Amount</th><th class="num">Weighted</th>' : '<th>Lead</th><th>Company</th><th>Status</th><th>Step</th><th>Source</th><th>Region</th><th>Owner</th><th>Created</th>') + '</tr></thead><tbody>';
       rows.slice(0, 500).forEach(function (r) {
         var url = LX(isOpp ? 'Opportunity' : 'Lead', r.Id);
         h += '<tr data-url="' + esc(url) + '">';
-        if (isOpp) h += '<td><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.Name) + '</a></td><td>' + esc(r.Account || '—') + '</td><td><span class="pill">' + esc(r.StageName) + '</span></td><td>' + esc(r.Region) + '</td><td>' + esc(r.Owner) + '</td><td>' + fmtDate(r.CloseDate) + '</td><td class="num">' + money(r.Amount) + '</td><td class="num">' + money(r.Weighted) + '</td>';
+        if (isOpp) h += '<td><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.Name) + '</a></td><td>' + esc(r.Account || '—') + '</td><td><span class="pill' + (r.IsWon ? ' ok' : r.IsClosed ? ' bad' : '') + '">' + esc(r.StageName) + '</span></td><td>' + esc(r.Forecast) + '</td><td>' + esc(r.Region) + '</td><td>' + esc(r.Owner) + '</td><td>' + esc(r.LeadSource) + '</td><td>' + fmtDate(r.CloseDate) + '</td><td class="num">' + money(r.Amount) + '</td><td class="num">' + money(r.Weighted) + '</td>';
         else h += '<td><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.Name) + '</a></td><td>' + esc(r.Company || '—') + '</td><td>' + esc(r.Status || '—') + '</td><td><span class="pill' + (r.IsConverted ? ' ok' : '') + '">' + esc(SHORT[r.Step] || r.Step || '—') + '</span></td><td>' + esc(r.LeadSource) + '</td><td>' + esc(r.Region) + '</td><td>' + esc(r.Owner || '—') + '</td><td>' + fmtDate(r.CreatedDate) + '</td>';
         h += '</tr>';
       });
       h += '</tbody></table>';
     }
-    h += '</div><div class="mf">' + (rows.length > 500 ? 'Showing the first 500. ' : '') + 'Click a row to open the record in Salesforce. Press Esc to close.</div>';
-    $('modal').innerHTML = h; $('ov').classList.add('on'); hideTip();
+    showModal(frame(title, sub, s, h, (rows.length > 500 ? 'Showing the first 500. ' : '') + 'Click a row to open the record in Salesforce.'));
   }
-  function closeModal() { $('ov').classList.remove('on'); }
+  // summary popup: chart + table of groups; each row drills into the records
+  function openSummary(title, sub, rows, o) {
+    o = o || {};
+    var cols = o.cols || [['Deals', function (x) { return int(x.rows.length); }], ['Amount', function (x) { return money(x.value); }], ['Weighted', function (x) { return money(sum(x.rows, wt)); }]];
+    var tot = sum(rows, function (x) { return x.value; });
+    var h = '<div class="chart" id="mchart"></div><div class="tw"><table class="t"><thead><tr><th>' + esc(o.first || 'Name') + '</th>' + cols.map(function (c) { return '<th class="num">' + esc(c[0]) + '</th>'; }).join('') + '<th class="num">Share</th></tr></thead><tbody>';
+    rows.forEach(function (x) { h += '<tr data-act="' + x.act + '"><td>' + esc(x.label) + '</td>' + cols.map(function (c) { return '<td class="num">' + c[1](x) + '</td>'; }).join('') + '<td class="num"><span class="mini" style="width:' + Math.round((tot ? x.value / tot : 0) * 60) + 'px"></span>' + pct(tot ? x.value / tot : null) + '</td></tr>'; });
+    h += '</tbody>' + (o.noTotal ? '' : '<tfoot><tr><td>Total</td>' + cols.map(function (c) { return '<td class="num">' + (c[2] ? c[2](rows) : '') + '</td>'; }).join('') + '<td class="num">100%</td></tr></tfoot>') + '</table></div>';
+    showModal(frame(title, sub, o.stats || '', h, 'Click a row to see the records behind it.'));
+    if (!o.noChart && rows.length) hbars($('mchart'), rows, { fmt: o.fmt || money });
+    else $('mchart').remove();
+  }
+  function openHtml(title, sub, html, foot) { showModal(frame(title, sub, '', html, foot)); }
+  function showInfo() {
+    var R = range(S.period);
+    var defs = [
+      ['Period', 'Periods follow the fiscal year set in Salesforce, which starts in ' + MONTHS[FY.start - 1] + '. Currently showing ' + R.name + ' (' + R.span + '). Changes are compared with the period of the same length just before it.'],
+      ['MQL', 'A lead created in Salesforce during the period. HubSpot creates the lead when it becomes an MQL, so the created date is the MQL date.'],
+      ['Funnel steps', 'From Lead Status: New and MQL = MQL; Contacted = Quality check; SQL = SQL; converted = Converted. Nurturing and Disqualified count as returned to nurture.'],
+      ['Bookings', 'Closed Won amount with a close date in the period.'],
+      ['Win rate', 'Won deals divided by all deals closed in the period (won, lost and dead).'],
+      ['Open pipeline', 'Open opportunities with a close date in the period, or every open opportunity when All open is selected.'],
+      ['Weighted', 'Amount × stage probability (Salesforce Expected Revenue).'],
+      ['Forecast', 'Bookings plus weighted open pipeline closing in the period.'],
+      ['New pipeline created', 'Amount of opportunities created in the period, whatever their status now.'],
+      ['Sales cycle', 'Average days from opportunity creation to close, for deals won in the period.'],
+      ['Region', 'From the lead\'s Country, and the account\'s Billing Country for opportunities.'],
+      ['Campaign', 'The opportunity\'s Primary Campaign Source. Cost is the campaign\'s Actual Cost; ROI is won amount ÷ cost.'],
+      ['Data access', 'Every number is read live from Salesforce with your own access when the page opens or you press Refresh.']
+    ];
+    openHtml('How the numbers are calculated', '', '<dl class="defs">' + defs.map(function (d) { return '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>'; }).join('') + '</dl>');
+  }
+
+  // ---------- period menu ----------
+  function buildMenu() {
+    $('perMenu').innerHTML = PERIODS.map(function (g, i) {
+      return (i ? '<hr/>' : '') + '<h6>' + esc(g.g) + '</h6>' + g.items.map(function (it) { var r = range(it[0]); return '<button data-period="' + it[0] + '">' + esc(it[1]) + '<span>' + esc(r.name) + '</span></button>'; }).join('');
+    }).join('');
+  }
+  function closeMenu() { $('perMenu').classList.remove('on'); }
 
   // ---------- charts ----------
   function hbars(el, rows, o) {
-    if (!rows.length) return empty(el, o.empty || 'Nothing to show for this view.');
-    var W = widthOf(el), rh = 32;
-    var lw = Math.min(W * 0.42, tw(rows.map(function (r) { return r.label; }), 500) + 12);
+    if (!rows.length) return empty(el, o.empty || 'No data for this selection.');
+    var W = widthOf(el), rh = 30;
+    var lw = Math.min(W * 0.42, tw(rows.map(function (r) { return r.label; })) + 12);
     var vw = tw(rows.map(function (r) { return o.fmt(r.value); })) + 14;
     var max = Math.max.apply(null, rows.map(function (r) { return r.value; })) || 1;
     var cw = Math.max(20, W - lw - vw), H = rows.length * rh;
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img">';
     rows.forEach(function (r, i) {
-      var y = i * rh, w = Math.max(3, r.value / max * cw);
+      var y = i * rh, w = Math.max(2, r.value / max * cw);
       s += '<g class="hit" data-act="' + r.act + '"' + tipAttr(r.tip) + '>';
-      s += '<rect x="0" y="' + y + '" width="' + W + '" height="' + rh + '" fill="transparent"/>';
+      s += '<rect class="hov" x="0" y="' + y + '" width="' + W + '" height="' + rh + '" fill="transparent"/>';
       s += '<text class="lb" x="' + (lw - 10) + '" y="' + (y + rh / 2) + '" dy=".35em" text-anchor="end">' + esc(r.label) + '</text>';
-      s += '<rect class="bar" style="animation-delay:' + (i * 40) + 'ms" x="' + lw + '" y="' + (y + 6) + '" width="' + w + '" height="' + (rh - 12) + '" rx="5" fill="' + (o.color || 'var(--c0)') + '"/>';
-      s += '<text class="vl" x="' + (lw + w + 7) + '" y="' + (y + rh / 2) + '" dy=".35em">' + esc(o.fmt(r.value)) + '</text></g>';
+      s += '<rect class="bar" style="animation-delay:' + (i * 30) + 'ms" x="' + lw + '" y="' + (y + 7) + '" width="' + w + '" height="' + (rh - 14) + '" rx="2" fill="' + (r.color || o.color || 'var(--c0)') + '"/>';
+      s += '<text class="vl" x="' + (lw + w + 6) + '" y="' + (y + rh / 2) + '" dy=".35em">' + esc(o.fmt(r.value)) + '</text></g>';
     });
     el.innerHTML = s + '</svg>';
   }
   function stacked(el, rows, o) {
-    if (!rows.length) return empty(el, o.empty || 'Nothing to show for this view.');
-    var W = widthOf(el), rh = 36;
-    var lw = Math.min(W * 0.36, tw(rows.map(function (r) { return r.label; }), 500) + 12);
-    var ew = o.extra ? tw(rows.map(function (r) { return o.extra(r); })) + 18 : 0;
+    if (!rows.length) return empty(el, o.empty || 'No data for this selection.');
+    var W = widthOf(el), rh = 32;
+    var lw = Math.min(W * 0.36, tw(rows.map(function (r) { return r.label; })) + 12);
+    var ew = o.extra ? tw(rows.map(function (r) { return o.extra(r); }), 700) + 18 : 0;
     var tw2 = tw(rows.map(function (r) { return int(r.total); })) + 12;
     var max = Math.max.apply(null, rows.map(function (r) { return r.total; })) || 1;
     var cw = Math.max(20, W - lw - tw2 - ew), H = rows.length * rh;
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img">';
     rows.forEach(function (r, i) {
       var y = i * rh, x0 = lw;
-      s += '<g style="opacity:' + (r.dim ? 0.35 : 1) + '">';
+      s += '<g style="opacity:' + (r.dim ? 0.4 : 1) + '">';
       s += '<text class="lb" x="' + (lw - 10) + '" y="' + (y + rh / 2) + '" dy=".35em" text-anchor="end">' + esc(r.label) + '</text>';
-      STEPS.forEach(function (st, k) {
-        var n = r.counts[st] || 0; if (!n) return;
+      STEPS.forEach(function (stp, k) {
+        var n = r.counts[stp] || 0; if (!n) return;
         var w = n / max * cw;
-        s += '<rect class="bar hit" style="animation-delay:' + (i * 50) + 'ms" data-act="' + act(r.onSeg(st)) + '"' + tipAttr([[r.label], [SHORT[st], int(n) + ' of ' + int(r.total) + ' leads'], ['Click to see the leads']]) + ' x="' + x0 + '" y="' + (y + 7) + '" width="' + Math.max(1, w - 1.5) + '" height="' + (rh - 14) + '" rx="3" fill="' + STEP_COLORS[k] + '"/>';
+        s += '<rect class="bar hit" style="animation-delay:' + (i * 40) + 'ms" data-act="' + act(r.onSeg(stp)) + '"' + tipAttr([[r.label], [SHORT[stp], int(n) + ' of ' + int(r.total) + ' leads'], ['Click to see the leads']]) + ' x="' + x0 + '" y="' + (y + 7) + '" width="' + Math.max(1, w - 1) + '" height="' + (rh - 14) + '" fill="' + STEP_COLORS[k] + '"/>';
         x0 += w;
       });
       s += '<text class="vl" x="' + (x0 + 6) + '" y="' + (y + rh / 2) + '" dy=".35em">' + int(r.total) + '</text>';
-      if (o.extra) s += '<text class="vl hit" data-act="' + act(r.onExtra) + '"' + tipAttr([[r.label], ['Open pipeline', moneyFull(r.extraVal)], ['Click to see the deals']]) + ' x="' + W + '" y="' + (y + rh / 2) + '" dy=".35em" text-anchor="end" style="font-weight:600">' + esc(o.extra(r)) + '</text>';
+      if (o.extra) s += '<text class="vl hit" data-act="' + act(r.onExtra) + '"' + tipAttr([[r.label], ['Open pipeline', moneyFull(r.extraVal)], ['Click to see the deals']]) + ' x="' + W + '" y="' + (y + rh / 2) + '" dy=".35em" text-anchor="end" style="font-weight:700">' + esc(o.extra(r)) + '</text>';
       s += '</g>';
     });
     el.innerHTML = s + '</svg>';
   }
+  function delta(cur, prev, pts) {
+    if (pts) { if (prev == null || cur == null || isNaN(prev) || isNaN(cur)) return ''; var dp = Math.round((cur - prev) * 100); if (!dp) return '<span>No change</span> '; return '<span class="' + (dp > 0 ? 'up' : 'dn') + '">' + (dp > 0 ? '↑ ' : '↓ ') + Math.abs(dp) + ' pts</span> '; }
+    if (!prev && !cur) return '';
+    if (!prev) return '<span class="up">↑ New</span> ';
+    var r = Math.round((cur - prev) / Math.abs(prev) * 100);
+    if (!r) return '<span>No change</span> ';
+    return '<span class="' + (r > 0 ? 'up' : 'dn') + '">' + (r > 0 ? '↑ ' : '↓ ') + Math.abs(r) + '%</span> ';
+  }
 
   // ---------- render ----------
   function render() {
-    acts = {}; actN = 0;
-    var v = S.view;
+    acts = {}; actN = 0; EXP = {};
+    var v = S.view, R = range(S.period);
+    document.querySelectorAll('[data-period]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-period') === S.period); });
+    document.querySelectorAll('[data-scope]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-scope') === S.scope); });
     document.querySelectorAll('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
     document.querySelectorAll('[data-views]').forEach(function (el) { el.hidden = el.getAttribute('data-views').split(' ').indexOf(v) < 0; });
-    var q = quarter();
-    $('period').textContent = 'Fiscal Q' + q.q + ' ' + q.y + ' · ' + q.start.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' + q.end.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    $('perTxt').textContent = PNAME[S.period] + ' · ' + R.name;
+    $('meta').textContent = R.span + (S.loadedAt ? ' · Updated ' + S.loadedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+    var tkey = ymd(today());
 
-    var L = S.leads.filter(function (r) { return inView(r, v); });
-    var O = S.opps.filter(function (r) { return inView(r, v); });
-    var open = O.filter(function (r) { return !r.IsClosed; });
-    var closed = O.filter(function (r) { return r.IsClosed; });
-    var won = closed.filter(function (r) { return r.IsWon; });
-    var conv = L.filter(function (r) { return r.Step === STEPS[3]; });
-    var waiting = L.filter(function (r) { return ['New', 'MQL', 'Contacted'].indexOf(r.Status) >= 0; });
-    var qs = new Date(Date.UTC(q.y, (q.q - 1) * 3, 1)), qe = new Date(Date.UTC(q.y, q.q * 3, 1));
-    var closing = open.filter(function (r) { var d = new Date(r.CloseDate + 'T00:00:00Z'); return d >= qs && d < qe; });
-    var openAmt = sum(open, function (r) { return r.Amount; }), wAmt = sum(open, function (r) { return r.Weighted; });
-    var vn = VIEW_NAME[v];
+    var Lall = S.leads.filter(function (r) { return inView(r, v); });
+    var Oall = S.opps.filter(function (r) { return inView(r, v); });
+    var L = Lall.filter(function (r) { return inR(r.CK, R.S, R.E); });
+    var Lp = Lall.filter(function (r) { return inR(r.CK, R.PS, R.PE); });
+    var openAll = Oall.filter(function (r) { return !r.IsClosed; });
+    var openP = openAll.filter(function (r) { return inR(r.CloseDate, R.S, R.E); });
+    var open = S.scope === 'all' ? openAll : openP;
+    var closed = Oall.filter(function (r) { return r.IsClosed && inR(r.CloseDate, R.S, R.E); });
+    var closedPr = Oall.filter(function (r) { return r.IsClosed && inR(r.CloseDate, R.PS, R.PE); });
+    var won = closed.filter(function (r) { return r.IsWon; }), wonPr = closedPr.filter(function (r) { return r.IsWon; });
+    var created = Oall.filter(function (r) { return inR(r.CK, R.S, R.E); }), createdPr = Oall.filter(function (r) { return inR(r.CK, R.PS, R.PE); });
+    var conv = L.filter(function (r) { return r.Step === STEPS[3]; }), convPr = Lp.filter(function (r) { return r.Step === STEPS[3]; });
+    var waiting = Lall.filter(function (r) { return ['New', 'MQL', 'Contacted'].indexOf(r.Status) >= 0; });
+    var openAmt = sum(open, amt), wAmt = sum(open, wt);
+    var wonAmt = sum(won, amt), wonAmtPr = sum(wonPr, amt);
+    var wPeriod = sum(openP, wt), forecast = wonAmt + wPeriod;
+    var winRate = closed.length ? won.length / closed.length : null, winRatePr = closedPr.length ? wonPr.length / closedPr.length : null;
+    var avgDeal = won.length ? wonAmt / won.length : 0, avgDealPr = wonPr.length ? wonAmtPr / wonPr.length : 0;
+    var cycle = won.length ? Math.round(sum(won, function (r) { return Math.max(0, (parseKey(r.CloseDate) - parseKey(r.CK)) / 864e5); }) / won.length) : null;
+    var crAmt = sum(created, amt), crAmtPr = sum(createdPr, amt);
+    var vn = VIEW_NAME[v], my = v === 'Mine', P = R.short;
+    var scopeTxt = S.scope === 'all' ? 'all open deals' : 'open deals closing ' + P;
     var byAmt = function (a, b) { return b.Amount - a.Amount; };
 
-    // takeaway
-    var who = v === 'Mine' ? ((window.PD_ME_NAME ? window.PD_ME_NAME + ', you have ' : 'You have ')) : v === 'All' ? 'Across all regions there is ' : vn + ' has ';
-    $('take').innerHTML = esc(who) + '<b>' + money(openAmt) + '</b> of open pipeline across <b>' + int(open.length) + '</b> ' + (open.length === 1 ? 'deal' : 'deals') + ', <b>' + money(wAmt) + '</b> weighted. This quarter <b>' + int(L.length) + '</b> ' + (L.length === 1 ? 'MQL came in' : 'MQLs came in') + ' and <b>' + pct(L.length ? conv.length / L.length : null) + '</b> converted to an opportunity.';
+    var note = '';
+    if (R.future) note = R.name + ' has not started, so MQLs, bookings and new pipeline are empty. Pipeline and forecast show what is expected to close.';
+    else if (R.past && S.scope === 'period' && openP.length) note = int(openP.length) + ' open deals (' + money(sum(openP, amt)) + ') still have a close date in ' + R.name + ', which has ended. Their close dates need updating.';
+    $('pnote').textContent = note; $('pnote').hidden = !note;
 
     // KPIs
-    var my = v === 'Mine';
+    var pr = 'vs ' + R.prior;
     var tiles = [
-      my ? { l: 'My MQLs waiting', v: int(waiting.length), s: 'New, MQL or Contacted', c: 'var(--c0)', f: function () { openList('My MQLs waiting', 'Leads in New, MQL or Contacted', waiting, 'lead'); } }
-         : { l: 'MQLs this quarter', v: int(L.length), s: int(conv.length) + ' converted to opportunity', c: 'var(--c0)', f: function () { openList('MQLs this quarter · ' + vn, 'Leads created this fiscal quarter', L, 'lead'); } },
-      { l: my ? 'My MQL → Opportunity' : 'MQL → Opportunity', v: pct(L.length ? conv.length / L.length : null), s: int(conv.length) + ' of ' + int(L.length) + ' MQLs', c: 'var(--c2)', f: function () { openList('Converted to opportunity · ' + vn, 'This quarter\'s leads that converted', conv, 'lead'); } },
-      { l: my ? 'My open pipeline' : 'Open pipeline', v: money(openAmt), s: int(open.length) + ' open deals', c: 'var(--c3)', f: function () { openList('Open pipeline · ' + vn, 'Every open opportunity, largest first', open.slice().sort(byAmt), 'opp'); } },
-      { l: my ? 'My weighted pipeline' : 'Weighted pipeline', v: money(wAmt), s: 'Amount × stage probability', c: 'var(--c4)', f: function () { openList('Weighted pipeline · ' + vn, 'Open opportunities by weighted amount', open.slice().sort(function (a, b) { return b.Weighted - a.Weighted; }), 'opp'); } },
-      my ? { l: 'Closing this quarter', v: money(sum(closing, function (r) { return r.Amount; })), s: int(closing.length) + ' open deals due', c: 'var(--c5)', f: function () { openList('Closing this quarter', 'My open deals with a close date this quarter', closing.slice().sort(byAmt), 'opp'); } }
-         : { l: 'Won this quarter', v: money(sum(won, function (r) { return r.Amount; })), s: int(won.length) + ' won · ' + int(closed.filter(function (r) { return r.StageName === 'Closed Lost'; }).length) + ' lost · ' + int(closed.filter(function (r) { return r.StageName === 'Closed Dead'; }).length) + ' dead', c: 'var(--ok)', f: function () { openList('Won this quarter · ' + vn, 'Opportunities won this fiscal quarter', won.slice().sort(byAmt), 'opp'); } }
+      { l: (my ? 'My bookings' : 'Bookings'), v: money(wonAmt), d: delta(wonAmt, wonAmtPr), s: int(won.length) + ' won', f: function () { openList('Bookings · ' + R.name, vn + ' · opportunities won ' + P, won.slice().sort(byAmt), 'opp'); } },
+      { l: 'Forecast', v: money(forecast), s: 'Won + weighted pipeline', f: function () { openList('Forecast · ' + R.name, vn + ' · won deals plus open deals closing ' + P, won.concat(openP).sort(byAmt), 'opp'); } },
+      { l: (my ? 'My open pipeline' : 'Open pipeline'), v: money(openAmt), s: int(open.length) + ' deals · ' + money(wAmt) + ' wtd', f: function () { openList('Open pipeline', vn + ' · ' + scopeTxt, open.slice().sort(byAmt), 'opp'); } },
+      { l: 'New pipeline', v: money(crAmt), d: delta(crAmt, crAmtPr), s: int(created.length) + ' created', f: function () { openList('New pipeline created · ' + R.name, vn + ' · opportunities created ' + P, created.slice().sort(byAmt), 'opp'); } },
+      { l: 'Win rate', v: pct(winRate), d: delta(winRate, winRatePr, true), s: int(won.length) + ' of ' + int(closed.length) + ' closed', f: function () { openList('Closed deals · ' + R.name, vn + ' · every deal closed ' + P, closed.slice().sort(byAmt), 'opp'); } },
+      my ? { l: 'My MQLs waiting', v: int(waiting.length), s: 'New, MQL or Contacted', f: function () { openList('My MQLs waiting', 'Leads in New, MQL or Contacted', waiting, 'lead'); } }
+         : { l: 'Avg deal size', v: money(avgDeal), d: delta(avgDeal, avgDealPr), s: (cycle != null ? cycle + '-day cycle' : 'No wins yet'), f: function () { openList('Won deals · ' + R.name, vn + ' · average deal size and sales cycle', won.slice().sort(byAmt), 'opp'); } },
+      { l: (my ? 'My MQLs' : 'MQLs'), v: int(L.length), d: delta(L.length, Lp.length), s: int(conv.length) + ' converted', f: function () { openList('MQLs · ' + R.name, vn + ' · leads created ' + P, L, 'lead'); } },
+      { l: 'MQL → Opportunity', v: pct(L.length ? conv.length / L.length : null), d: delta(L.length ? conv.length / L.length : null, Lp.length ? convPr.length / Lp.length : null, true), s: int(conv.length) + ' of ' + int(L.length), f: function () { openList('Converted to opportunity · ' + R.name, vn + ' · leads created ' + P + ' that converted', conv, 'lead'); } }
     ];
-    $('kpis').innerHTML = tiles.map(function (t, i) { return '<div class="kpi" style="--bar:' + t.c + ';animation-delay:' + (i * 50) + 'ms" data-act="' + act(t.f) + '"><span class="go">Details ↗</span><div class="l">' + esc(t.l) + '</div><div class="v">' + esc(t.v) + '</div><div class="s">' + esc(t.s) + '</div></div>'; }).join('');
+    $('kpis').innerHTML = tiles.map(function (t) { return '<div class="kpi" data-act="' + act(t.f) + '" title="' + esc(t.d ? 'Compared with ' + R.prior : '') + '"><div class="l">' + esc(t.l) + '</div><div class="v">' + esc(t.v) + '</div><div class="s">' + (t.d || '') + esc(t.d ? pr : t.s) + '</div></div>'; }).join('');
+    // second line under value keeps the context; delta tiles show "↑ x% vs ..." and their detail in the tooltip
+    document.querySelectorAll('#kpis .kpi').forEach(function (el, i) { if (tiles[i].d) el.title = tiles[i].s + ' · compared with ' + R.prior; });
+
+    // common grouping helper
+    function byKey(rows, keyFn, title, color) {
+      return group(rows, keyFn).map(function (x) {
+        var a = sum(x.rows, amt);
+        return { label: x.key, value: a, rows: x.rows, color: color ? color(x.key) : null, tip: [[x.key], ['Amount', moneyFull(a)], ['Weighted', moneyFull(sum(x.rows, wt))], ['Deals', int(x.rows.length)], ['Click to see the deals']], act: act(function () { openList(x.key, title + ' · ' + vn, x.rows.slice().sort(byAmt), 'opp'); }) };
+      }).sort(function (a, b) { return b.value - a.value; });
+    }
+    function card(id, rows, title, sub, color, limit) {
+      hbars($(id), rows.slice(0, limit || 8), { fmt: money, color: color, empty: 'No ' + scopeTxt + '.' });
+      EXP[id] = function () { openSummary(title, sub, rows, { first: title.replace(/^Pipeline by /, '').replace(/^./, function (c) { return c.toUpperCase(); }), cols: [['Deals', function (x) { return int(x.rows.length); }, function (rs) { return int(sum(rs, function (x) { return x.rows.length; })); }], ['Amount', function (x) { return money(x.value); }, function (rs) { return money(sum(rs, function (x) { return x.value; })); }], ['Weighted', function (x) { return money(sum(x.rows, wt)); }, function (rs) { return money(sum(rs, function (x) { return sum(x.rows, wt); })); }]] }); };
+    }
 
     // funnel
+    $('funnelSub').textContent = 'Leads created ' + P + ', by furthest step reached';
     (function () {
       var el = $('funnel');
-      if (!L.length) return empty(el, 'No leads created this quarter for this view.');
       var steps = Object.keys(REACH).map(function (k) { var rows = L.filter(function (r) { return REACH[k].indexOf(r.Step) >= 0; }); return { k: k, rows: rows, n: rows.length }; });
       var nur = L.filter(function (r) { return r.Step === STEPS[4]; });
-      var W = widthOf(el), st = 54, gap = 16, lw = tw(steps.map(function (s) { return s.k; }), 500) + 16, cw = Math.max(80, W - lw - 56), max = steps[0].n || 1, H = steps.length * st + 26;
+      EXP.funnel = function () {
+        var rows = steps.map(function (x) { return { label: x.k, value: x.n, rows: x.rows, act: act(function () { openList(x.k, vn + ' · leads created ' + P + ' that reached this step', x.rows, 'lead'); }), tip: [[x.k], ['Leads', int(x.n)]] }; });
+        rows.push({ label: 'Returned to nurture', value: nur.length, rows: nur, act: act(function () { openList('Returned to nurture', vn + ' · Nurturing or Disqualified', nur, 'lead'); }), tip: [['Nurture'], ['Leads', int(nur.length)]] });
+        openSummary('Lead to opportunity funnel', vn + ' · ' + R.name, rows, { first: 'Step', noTotal: true, fmt: int, cols: [['Leads', function (x) { return int(x.value); }], ['Of MQLs', function (x) { return pct(steps[0].n ? x.value / steps[0].n : null); }]] });
+      };
+      if (!L.length) return empty(el, 'No leads created ' + P + '.');
+      var W = widthOf(el), stp = 50, gap = 15, lw = tw(steps.map(function (s) { return s.k; })) + 16, cw = Math.max(80, W - lw - 48), max = steps[0].n || 1, H = steps.length * stp + 24;
       var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img">';
       steps.forEach(function (x, i) {
-        var y = i * st, w = Math.max(6, x.n / max * cw), cx = lw + cw / 2, bh = st - gap;
-        if (i > 0) { var p = steps[i - 1].n; s += '<text x="' + cx + '" y="' + (y - gap / 2 + 1) + '" dy=".35em" text-anchor="middle" style="font-size:10.5px">↓ ' + pct(p ? x.n / p : null) + ' of previous step</text>'; }
-        s += '<g class="hit" data-act="' + act(function () { openList(x.k + ' · ' + vn, 'Leads this quarter that reached ' + x.k, x.rows, 'lead'); }) + '"' + tipAttr([[x.k], ['Leads', int(x.n)], ['Share of MQLs', pct(x.n / max)], ['Click to see the leads']]) + '>';
+        var y = i * stp, w = Math.max(6, x.n / max * cw), cx = lw + cw / 2, bh = stp - gap;
+        if (i > 0) { var p = steps[i - 1].n; s += '<text x="' + cx + '" y="' + (y - gap / 2 + 1) + '" dy=".35em" text-anchor="middle" style="font-size:10.5px;fill:#706e6b">' + pct(p ? x.n / p : null) + ' of previous</text>'; }
+        s += '<g class="hit" data-act="' + act(function () { openList(x.k, vn + ' · leads created ' + P + ' that reached this step', x.rows, 'lead'); }) + '"' + tipAttr([[x.k], ['Leads', int(x.n)], ['Share of MQLs', pct(x.n / max)], ['Click to see the leads']]) + '>';
         s += '<text class="lb" x="' + (lw - 12) + '" y="' + (y + bh / 2) + '" dy=".35em" text-anchor="end">' + esc(x.k) + '</text>';
-        s += '<rect class="fbar bar" style="animation-delay:' + (i * 70) + 'ms;transform-origin:center" x="' + (cx - w / 2) + '" y="' + y + '" width="' + w + '" height="' + bh + '" rx="7" fill="var(--c0)" fill-opacity="' + (1 - i * 0.2) + '"/>';
-        s += '<text x="' + cx + '" y="' + (y + bh / 2) + '" dy=".35em" text-anchor="middle" style="font-weight:700;fill:' + (i < 2 ? '#fff' : 'var(--fg)') + '">' + int(x.n) + '</text>';
+        s += '<rect class="fbar" style="animation-delay:' + (i * 60) + 'ms" x="' + (cx - w / 2) + '" y="' + y + '" width="' + w + '" height="' + bh + '" rx="2" fill="' + STEP_COLORS[i] + '"/>';
+        s += '<text x="' + cx + '" y="' + (y + bh / 2) + '" dy=".35em" text-anchor="middle" style="font-weight:700;fill:#fff">' + int(x.n) + '</text>';
         s += '<text class="vl" x="' + W + '" y="' + (y + bh / 2) + '" dy=".35em" text-anchor="end">' + pct(x.n / max) + '</text></g>';
       });
-      s += '<text class="hit" data-act="' + act(function () { openList('Returned to nurture · ' + vn, 'Nurturing or Disqualified leads this quarter', nur, 'lead'); }) + '" x="' + lw + '" y="' + (H - 6) + '" style="font-size:12px;text-decoration:underline dotted">' + int(nur.length) + ' of ' + int(max) + ' MQLs returned to nurture (Nurturing or Disqualified)</text>';
+      s += '<text class="hit" data-act="' + act(function () { openList('Returned to nurture', vn + ' · Nurturing or Disqualified leads created ' + P, nur, 'lead'); }) + '" x="' + lw + '" y="' + (H - 5) + '" style="font-size:12px;fill:#0176d3">' + int(nur.length) + ' of ' + int(max) + ' returned to nurture</text>';
       el.innerHTML = s + '</svg>';
     })();
 
     // stages
     (function () {
       var el = $('stages');
-      var g = group(open, function (r) { return r.StageName; }).map(function (x) { return { stage: x.key, rows: x.rows, amt: sum(x.rows, function (r) { return r.Amount; }), wt: sum(x.rows, function (r) { return r.Weighted; }) }; });
+      var g = group(open, function (r) { return r.StageName; }).map(function (x) { return { stage: x.key, label: x.key, rows: x.rows, value: sum(x.rows, amt), amt: sum(x.rows, amt), wt: sum(x.rows, wt) }; });
       g.sort(function (a, b) { return (S.stageOrder[a.stage] != null ? S.stageOrder[a.stage] : 99) - (S.stageOrder[b.stage] != null ? S.stageOrder[b.stage] : 99); });
-      if (!g.length) return empty(el, 'No open opportunities for this view.');
-      var W = widthOf(el), rh = 38, lw = Math.min(W * 0.4, tw(g.map(function (x) { return x.stage; }), 500) + 12), vw = tw(g.map(function (x) { return money(x.amt) + ' · ' + x.rows.length; })) + 14;
+      EXP.stages = function () {
+        openSummary('Pipeline by stage', vn + ' · ' + scopeTxt, g.map(function (x) { return { label: x.stage, value: x.amt, rows: x.rows, tip: [[x.stage], ['Amount', moneyFull(x.amt)]], act: act(function () { openList(x.stage, vn + ' · open deals in this stage', x.rows.slice().sort(byAmt), 'opp'); }) }; }), { first: 'Stage',
+          cols: [['Deals', function (x) { return int(x.rows.length); }, function (rs) { return int(sum(rs, function (x) { return x.rows.length; })); }], ['Amount', function (x) { return money(x.value); }, function (rs) { return money(sum(rs, function (x) { return x.value; })); }], ['Weighted', function (x) { return money(sum(x.rows, wt)); }, function (rs) { return money(sum(rs, function (x) { return sum(x.rows, wt); })); }], ['Avg prob.', function (x) { return Math.round(sum(x.rows, function (r) { return r.Probability; }) / (x.rows.length || 1)) + '%'; }]] });
+      };
+      if (!g.length) return empty(el, 'No ' + scopeTxt + '.');
+      var W = widthOf(el), rh = 34, lw = Math.min(W * 0.4, tw(g.map(function (x) { return x.stage; })) + 12), vw = tw(g.map(function (x) { return money(x.amt) + ' · ' + x.rows.length; })) + 14;
       var max = Math.max.apply(null, g.map(function (x) { return x.amt; })) || 1, cw = Math.max(20, W - lw - vw), H = g.length * rh;
       var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img">';
       g.forEach(function (x, i) {
         var y = i * rh, w = Math.max(3, x.amt / max * cw), ww = x.wt > 0 ? Math.max(2, x.wt / max * cw) : 0;
         var k = act(function () { S.stage = S.stage === x.stage ? null : x.stage; render(); });
-        acts[k].dbl = function () { openList(x.stage + ' · ' + vn, 'Open opportunities in this stage', x.rows.slice().sort(byAmt), 'opp'); };
-        s += '<g class="hit" data-act="' + k + '" style="opacity:' + (S.stage && S.stage !== x.stage ? 0.35 : 1) + '"' + tipAttr([[x.stage], ['Open amount', moneyFull(x.amt)], ['Weighted', moneyFull(x.wt)], ['Deals', int(x.rows.length)], ['Click to filter · double-click for list']]) + '>';
-        s += '<rect x="0" y="' + y + '" width="' + W + '" height="' + rh + '" fill="transparent"/>';
+        acts[k].dbl = function () { openList(x.stage, vn + ' · open deals in this stage', x.rows.slice().sort(byAmt), 'opp'); };
+        s += '<g class="hit" data-act="' + k + '" style="opacity:' + (S.stage && S.stage !== x.stage ? 0.35 : 1) + '"' + tipAttr([[x.stage], ['Amount', moneyFull(x.amt)], ['Weighted', moneyFull(x.wt)], ['Deals', int(x.rows.length)], ['Click to filter the deal list · double-click for the deals']]) + '>';
+        s += '<rect class="hov" x="0" y="' + y + '" width="' + W + '" height="' + rh + '" fill="transparent"/>';
         s += '<text class="lb" x="' + (lw - 10) + '" y="' + (y + rh / 2) + '" dy=".35em" text-anchor="end">' + esc(x.stage) + '</text>';
-        s += '<rect class="bar" style="animation-delay:' + (i * 45) + 'ms" x="' + lw + '" y="' + (y + 7) + '" width="' + w + '" height="' + (rh - 14) + '" rx="5" fill="var(--c1)"/>';
-        if (ww) s += '<rect class="bar" style="animation-delay:' + (i * 45 + 120) + 'ms" x="' + lw + '" y="' + (y + 7) + '" width="' + ww + '" height="' + (rh - 14) + '" rx="5" fill="var(--c0)"/>';
-        s += '<text class="vl" x="' + (lw + w + 7) + '" y="' + (y + rh / 2) + '" dy=".35em">' + money(x.amt) + ' · ' + x.rows.length + '</text></g>';
+        s += '<rect class="bar" style="animation-delay:' + (i * 40) + 'ms" x="' + lw + '" y="' + (y + 8) + '" width="' + w + '" height="' + (rh - 16) + '" rx="2" fill="var(--c1)"/>';
+        if (ww) s += '<rect class="bar" style="animation-delay:' + (i * 40 + 100) + 'ms" x="' + lw + '" y="' + (y + 8) + '" width="' + ww + '" height="' + (rh - 16) + '" rx="2" fill="var(--c0)"/>';
+        s += '<text class="vl" x="' + (lw + w + 6) + '" y="' + (y + rh / 2) + '" dy=".35em">' + money(x.amt) + ' · ' + x.rows.length + '</text></g>';
       });
       el.innerHTML = s + '</svg>';
     })();
 
-    // regions
-    $('stepLegend').innerHTML = STEPS.map(function (s, i) { return '<span><i style="background:' + STEP_COLORS[i] + '"></i>' + esc(SHORT[s]) + '</span>'; }).join('');
-    $('regionSub').textContent = my ? 'My leads this quarter by region and current step, with my open pipeline on the right' : 'All regions this quarter by current lead step, with open pipeline on the right' + (v === 'All' ? '' : '; ' + v + ' highlighted');
+    // forecast categories
     (function () {
-      var LL = my ? L : S.leads, OO = (my ? O : S.opps).filter(function (r) { return !r.IsClosed; });
-      var rows = ['US', 'UK', 'India', 'Others'].map(function (reg) {
-        var lr = LL.filter(function (r) { return r.Region === reg; }), orr = OO.filter(function (r) { return r.Region === reg; });
-        var counts = {}; STEPS.forEach(function (s) { counts[s] = lr.filter(function (r) { return r.Step === s; }).length; });
-        return { label: reg, counts: counts, total: lr.length, extraVal: sum(orr, function (r) { return r.Amount; }), dim: (v === 'US' || v === 'UK') && reg !== v,
-          onSeg: function (st) { return function () { openList(reg + ' · ' + SHORT[st], 'Leads this quarter at this step', lr.filter(function (r) { return r.Step === st; }), 'lead'); }; },
-          onExtra: function () { openList(reg + ' open pipeline', 'Open opportunities in this region', orr.slice().sort(byAmt), 'opp'); } };
-      }).filter(function (r) { return r.total || r.extraVal; });
-      stacked($('regions'), rows, { extra: function (r) { return money(r.extraVal); }, empty: 'No leads or pipeline for this view.' });
+      $('fcSub').innerHTML = '<b style="color:#181818;font-size:15px">' + esc(money(forecast)) + '</b> forecast · ' + esc(money(wonAmt)) + ' won · ' + esc(money(sum(open, function (r) { return r.Forecast === 'Commit' ? r.Amount : 0; }))) + ' commit';
+      var order = ['Closed Won', 'Commit', 'Best Case', 'Pipeline', 'Omitted'];
+      var rows = byKey(open, function (r) { return r.Forecast; }, 'Forecast category', function (k) { return FC_COLORS[k] || '#5867e8'; });
+      if (won.length) rows.push({ label: 'Closed Won', value: wonAmt, rows: won, color: FC_COLORS['Closed Won'], tip: [['Closed Won'], ['Amount', moneyFull(wonAmt)], ['Deals', int(won.length)], ['Click to see the deals']], act: act(function () { openList('Closed Won · ' + R.name, vn + ' · won ' + P, won.slice().sort(byAmt), 'opp'); }) });
+      rows.sort(function (a, b) { var ia = order.indexOf(a.label), ib = order.indexOf(b.label); ia = ia < 0 ? 9 : ia; ib = ib < 0 ? 9 : ib; return ia === ib ? b.value - a.value : ia - ib; });
+      card('forecast', rows, 'Forecast by category', vn + ' · won ' + P + ' plus ' + scopeTxt);
+    })();
+
+    // deal risk
+    (function () {
+      var in30 = ymd(addD(today(), 30));
+      var groups = [
+        { k: 'Overdue', d: 'Close date passed, still open', c: '#ba0517', rows: openAll.filter(function (r) { return r.CloseDate && r.CloseDate < tkey; }) },
+        { k: 'Stalled', d: 'No stage change in 30+ days', c: '#fe9339', rows: openAll.filter(function (r) { return daysSince(r.LastStage) >= 30; }) },
+        { k: 'Low odds, closing soon', d: 'Next 30 days, probability under 40%', c: '#d83a00', rows: openAll.filter(function (r) { return r.CloseDate >= tkey && r.CloseDate < in30 && r.Probability < 40; }) },
+        { k: 'Missing amount', d: 'Open deals with no amount', c: '#c9c9c9', rows: openAll.filter(function (r) { return !r.Amount; }) },
+        { k: 'Closing in 30 days', d: 'Biggest deals due next', c: '#2e844a', rows: openAll.filter(function (r) { return r.CloseDate >= tkey && r.CloseDate < in30; }).sort(byAmt) }
+      ];
+      groups.forEach(function (x) { x.act = act(function () { openList(x.k, vn + ' · ' + x.d, x.rows.slice().sort(byAmt), 'opp'); }); });
+      $('risk').innerHTML = groups.map(function (x) { return '<div class="crow" data-act="' + x.act + '"><i style="background:' + x.c + '"></i><span>' + esc(x.k) + '<small>' + esc(x.d) + '</small></span><span class="n">' + int(x.rows.length) + '</span><span class="a">' + money(sum(x.rows, amt)) + '</span><span class="chv">›</span></div>'; }).join('');
+      EXP.risk = function () { openSummary('Deals needing attention', vn + ' · all open deals, whatever the period', groups.map(function (x) { return { label: x.k + ' — ' + x.d, value: sum(x.rows, amt), rows: x.rows, act: x.act, color: x.c, tip: [[x.k]] }; }), { first: 'Check', noTotal: true }); };
     })();
 
     // closed
+    $('closedSub').textContent = 'Opportunities closed ' + P;
     (function () {
       var el = $('closed');
-      if (!closed.length) return empty(el, 'No opportunities closed this quarter for this view yet.');
       var kind = function (r) { return r.IsWon ? 'Won' : r.StageName === 'Closed Lost' ? 'Lost' : r.StageName === 'Closed Dead' ? 'Dead' : 'Other closed'; };
-      var col = { 'Won': 'var(--ok)', 'Lost': 'var(--bad)', 'Dead': '#9aa3b2', 'Other closed': 'var(--warn)' };
-      var g = ['Won', 'Lost', 'Dead', 'Other closed'].map(function (k) { var rows = closed.filter(function (r) { return kind(r) === k; }); return { k: k, rows: rows }; });
+      var col = { 'Won': '#2e844a', 'Lost': '#ba0517', 'Dead': '#939393', 'Other closed': '#fe9339' };
+      var g = ['Won', 'Lost', 'Dead', 'Other closed'].map(function (k) { var rows = closed.filter(function (r) { return kind(r) === k; }); return { k: k, rows: rows, act: act(function () { openList(k + ' · ' + R.name, vn + ' · opportunities closed ' + P, rows.slice().sort(byAmt), 'opp'); }) }; });
+      EXP.closed = function () { openSummary('Won, lost and dead', vn + ' · ' + R.name, g.filter(function (x) { return x.rows.length || x.k !== 'Other closed'; }).map(function (x) { return { label: x.k, value: sum(x.rows, amt), rows: x.rows, act: x.act, color: col[x.k], tip: [[x.k]] }; }), { first: 'Outcome', cols: [['Deals', function (x) { return int(x.rows.length); }, function (rs) { return int(sum(rs, function (x) { return x.rows.length; })); }], ['Amount', function (x) { return money(x.value); }, function (rs) { return money(sum(rs, function (x) { return x.value; })); }]] }); };
+      if (!closed.length) return empty(el, 'Nothing closed ' + P + '.');
       var h = '<div class="closedbar">' + g.filter(function (x) { return x.rows.length; }).map(function (x) { return '<div style="width:' + (x.rows.length / closed.length * 100) + '%;background:' + col[x.k] + '"></div>'; }).join('') + '</div>';
       g.forEach(function (x) {
         if (!x.rows.length && x.k === 'Other closed') return;
-        h += '<div class="crow" data-act="' + act(function () { openList(x.k + ' this quarter · ' + vn, 'Opportunities closed this fiscal quarter', x.rows.slice().sort(byAmt), 'opp'); }) + '"><i style="background:' + col[x.k] + '"></i><span>' + x.k + '</span><span class="n">' + int(x.rows.length) + (x.rows.length === 1 ? ' deal' : ' deals') + '</span><span class="a">' + money(sum(x.rows, function (r) { return r.Amount; })) + '</span><span class="ch">›</span></div>';
+        h += '<div class="crow" data-act="' + x.act + '"><i style="background:' + col[x.k] + '"></i><span>' + x.k + '<small>' + pct(x.rows.length / closed.length) + ' of closed</small></span><span class="n">' + int(x.rows.length) + '</span><span class="a">' + money(sum(x.rows, amt)) + '</span><span class="chv">›</span></div>';
       });
       el.innerHTML = h;
     })();
 
-    // owners / partners / practices
-    function byKey(rows, keyFn, title) {
-      return group(rows, keyFn).map(function (x) {
-        var amt = sum(x.rows, function (r) { return r.Amount; });
-        return { label: x.key, value: amt, tip: [[x.key], ['Open amount', moneyFull(amt)], ['Deals', int(x.rows.length)], ['Click to see the deals']], act: act(function () { openList(x.key + ' · ' + title, 'Open opportunities, ' + vn, x.rows.slice().sort(byAmt), 'opp'); }) };
-      }).sort(function (a, b) { return b.value - a.value; });
-    }
-    if (v === 'US' || v === 'All') hbars($('owners'), byKey(open, function (r) { return r.Owner; }, 'hunter pipeline'), { fmt: money });
-    if (v === 'US') hbars($('partners'), byKey(open.filter(function (r) { return S.cp[r.Id.slice(0, 15)]; }), function (r) { return S.cp[r.Id.slice(0, 15)]; }, 'Client Partner pipeline'), { fmt: money, color: 'var(--c5)', empty: 'No open deals with a Pursuit for this view.' });
-    if (v === 'All') hbars($('practicesAll'), byKey(open, function (r) { return r.Practice; }, 'practice pipeline'), { fmt: money, color: 'var(--c2)' });
+    // breakdown cards
+    card('industry', byKey(open, function (r) { return S.ind[r.AccountId] || 'Not set'; }, 'Industry'), 'Pipeline by industry', vn + ' · ' + scopeTxt, 'var(--c6)');
+    if (v === 'US' || v === 'All') card('owners', byKey(open, function (r) { return r.Owner; }, 'Hunter'), 'Pipeline by hunter', vn + ' · ' + scopeTxt);
+    if (v === 'US') card('partners', byKey(open.filter(function (r) { return S.cp[id15(r.Id)]; }), function (r) { return S.cp[id15(r.Id)]; }, 'Client Partner'), 'Pipeline by Client Partner', vn + ' · ' + scopeTxt, 'var(--c5)');
+    if (v === 'All' || v === 'UK') card('practices', byKey(open, function (r) { return r.Practice; }, 'Practice'), 'Pipeline by practice', vn + ' · ' + scopeTxt, 'var(--c2)');
+
+    // regions
+    $('stepLegend').innerHTML = STEPS.map(function (s, i) { return '<span><i style="background:' + STEP_COLORS[i] + '"></i>' + esc(SHORT[s]) + '</span>'; }).join('');
+    $('regionSub').textContent = 'Leads created ' + P + ' by step; ' + scopeTxt + ' on the right';
+    (function () {
+      var LL = my ? L : S.leads.filter(function (r) { return inR(r.CK, R.S, R.E); });
+      var OO = (my ? Oall : S.opps).filter(function (r) { return !r.IsClosed && (S.scope === 'all' || inR(r.CloseDate, R.S, R.E)); });
+      var rows = ['US', 'UK', 'India', 'Others'].map(function (reg) {
+        var lr = LL.filter(function (r) { return r.Region === reg; }), orr = OO.filter(function (r) { return r.Region === reg; });
+        var counts = {}; STEPS.forEach(function (s) { counts[s] = lr.filter(function (r) { return r.Step === s; }).length; });
+        return { label: reg, lr: lr, orr: orr, counts: counts, total: lr.length, extraVal: sum(orr, amt), dim: (v === 'US' || v === 'UK') && reg !== v,
+          onSeg: function (s) { return function () { openList(reg + ' · ' + SHORT[s], 'Leads created ' + P + ' at this step', lr.filter(function (r) { return r.Step === s; }), 'lead'); }; },
+          onExtra: function () { openList(reg + ' · open pipeline', scopeTxt, orr.slice().sort(byAmt), 'opp'); } };
+      }).filter(function (r) { return r.total || r.extraVal; });
+      stacked($('regions'), rows, { extra: function (r) { return money(r.extraVal); }, empty: 'No leads or pipeline.' });
+      EXP.regions = function () {
+        openSummary('Region split', R.name + ' · leads created and ' + scopeTxt, rows.map(function (x) { return { label: x.label, value: x.extraVal, rows: x.orr, lr: x.lr, act: act(function () { openList(x.label + ' · open pipeline', scopeTxt, x.orr.slice().sort(byAmt), 'opp'); }), tip: [[x.label]] }; }), { first: 'Region', noChart: true,
+          cols: [['MQLs', function (x) { return int(x.lr.length); }, function (rs) { return int(sum(rs, function (x) { return x.lr.length; })); }], ['Converted', function (x) { return int(x.lr.filter(function (r) { return r.Step === STEPS[3]; }).length); }, function (rs) { return int(sum(rs, function (x) { return x.lr.filter(function (r) { return r.Step === STEPS[3]; }).length; })); }], ['Conv. %', function (x) { return pct(x.lr.length ? x.lr.filter(function (r) { return r.Step === STEPS[3]; }).length / x.lr.length : null); }], ['Deals', function (x) { return int(x.rows.length); }, function (rs) { return int(sum(rs, function (x) { return x.rows.length; })); }], ['Pipeline', function (x) { return money(x.value); }, function (rs) { return money(sum(rs, function (x) { return x.value; })); }]] });
+      };
+    })();
+
+    // UK sources
     if (v === 'UK') {
-      hbars($('practices'), byKey(open, function (r) { return r.Practice; }, 'practice pipeline'), { fmt: money, color: 'var(--c2)' });
       var srcRows = group(L, function (r) { return r.LeadSource; }).map(function (x) {
         var counts = {}; STEPS.forEach(function (s) { counts[s] = x.rows.filter(function (r) { return r.Step === s; }).length; });
-        return { label: x.key, counts: counts, total: x.rows.length, onSeg: function (st) { return function () { openList(x.key + ' · ' + SHORT[st], 'UK leads this quarter from this source', x.rows.filter(function (r) { return r.Step === st; }), 'lead'); }; } };
+        return { label: x.key, rows: x.rows, counts: counts, total: x.rows.length, onSeg: function (s) { return function () { openList(x.key + ' · ' + SHORT[s], 'UK leads created ' + P + ' from this source', x.rows.filter(function (r) { return r.Step === s; }), 'lead'); }; } };
       }).sort(function (a, b) { return b.total - a.total; });
-      stacked($('sources'), srcRows, {});
+      stacked($('sources'), srcRows, { empty: 'No UK leads ' + P + '.' });
+      EXP.sources = function () { openSummary('MQL to SQL by lead source', 'UK · leads created ' + P, srcRows.map(function (x) { return { label: x.label, value: x.total, rows: x.rows, act: act(function () { openList(x.label, 'UK leads created ' + P, x.rows, 'lead'); }), tip: [[x.label]] }; }), { first: 'Source', fmt: int, cols: [['MQLs', function (x) { return int(x.value); }, function (rs) { return int(sum(rs, function (x) { return x.value; })); }], ['SQL or better', function (x) { return int(x.rows.filter(function (r) { return r.Step === STEPS[2] || r.Step === STEPS[3]; }).length); }], ['Converted', function (x) { return int(x.rows.filter(function (r) { return r.Step === STEPS[3]; }).length); }]] }); };
     }
 
+    // lead source performance
+    (function () {
+      $('srcSub').textContent = 'MQLs, pipeline and revenue by channel ' + P;
+      var m = {};
+      function get(k) { return m[k] || (m[k] = { k: k, leads: [], conv: 0, cr: [], won: [] }); }
+      L.forEach(function (r) { var x = get(r.LeadSource); x.leads.push(r); if (r.Step === STEPS[3]) x.conv++; });
+      created.forEach(function (r) { get(r.LeadSource).cr.push(r); });
+      won.forEach(function (r) { get(r.LeadSource).won.push(r); });
+      var rows = Object.keys(m).map(function (k) { var x = m[k]; x.pipe = sum(x.cr, amt); x.w = sum(x.won, amt); x.act = act(function () { if (x.cr.length || x.won.length) openList(x.k, 'Opportunities created or won ' + P + ' from this source', x.cr.concat(x.won.filter(function (r) { return x.cr.indexOf(r) < 0; })).sort(byAmt), 'opp'); else openList(x.k, 'Leads created ' + P + ' from this source', x.leads, 'lead'); }); return x; }).sort(function (a, b) { return (b.pipe + b.w) - (a.pipe + a.w) || b.leads.length - a.leads.length; });
+      var mx = Math.max.apply(null, rows.map(function (x) { return x.pipe; }).concat([1]));
+      function tr(x, full) { return '<tr data-act="' + x.act + '"><td>' + esc(x.k) + '</td><td class="num">' + int(x.leads.length) + '</td>' + (full ? '<td class="num">' + int(x.conv) + '</td>' : '') + '<td class="num">' + pct(x.leads.length ? x.conv / x.leads.length : null) + '</td><td class="num"><span class="mini" style="width:' + Math.round(x.pipe / mx * 50) + 'px;background:var(--c5)"></span>' + money(x.pipe) + '</td>' + (full ? '<td class="num">' + int(x.cr.length) + '</td>' : '') + '<td class="num">' + money(x.w) + '</td></tr>'; }
+      $('srcTable').innerHTML = rows.length ? rows.slice(0, 6).map(function (x) { return tr(x); }).join('') : '<tr><td colspan="5" class="empty">No leads or opportunities ' + esc(P) + '.</td></tr>';
+      $('srcMore').innerHTML = rows.length > 6 ? '<button class="lnk" data-expand="srcTable">View all ' + rows.length + ' sources</button>' : '';
+      $('srcMore').hidden = rows.length <= 6;
+      EXP.srcTable = function () {
+        var h = '<div class="tw"><table class="t"><thead><tr><th>Source</th><th class="num">MQLs</th><th class="num">Converted</th><th class="num">Conv. %</th><th class="num">Pipeline created</th><th class="num">Opps</th><th class="num">Won</th></tr></thead><tbody>' + rows.map(function (x) { return tr(x, true); }).join('') +
+          '</tbody><tfoot><tr><td>Total</td><td class="num">' + int(L.length) + '</td><td class="num">' + int(conv.length) + '</td><td class="num">' + pct(L.length ? conv.length / L.length : null) + '</td><td class="num">' + money(crAmt) + '</td><td class="num">' + int(created.length) + '</td><td class="num">' + money(wonAmt) + '</td></tr></tfoot></table></div>';
+        showModal(frame('Lead source performance', vn + ' · ' + R.name + ' · pipeline by created date, won by close date', st('MQLs', int(L.length)) + st('pipeline created', money(crAmt)) + st('won', money(wonAmt)), h, 'Click a row for the records.'));
+      };
+    })();
+
+    // campaign performance
+    (function () {
+      $('campSub').textContent = 'Primary campaign on the opportunity, ' + P;
+      var m = {};
+      function get(k) { return m[k] || (m[k] = { k: k, cr: [], won: [] }); }
+      created.forEach(function (r) { if (r.CampaignId) get(r.CampaignId).cr.push(r); });
+      won.forEach(function (r) { if (r.CampaignId) get(r.CampaignId).won.push(r); });
+      var rows = Object.keys(m).map(function (k) { var x = m[k], c = S.camp[k] || {}; x.name = c.Name || 'Campaign ' + k; x.type = c.Type || ''; x.cost = c.Cost || 0; x.budget = c.Budget || 0; x.pipe = sum(x.cr, amt); x.w = sum(x.won, amt); x.act = act(function () { openList(x.name, 'Opportunities from this campaign created or won ' + P, x.cr.concat(x.won.filter(function (r) { return x.cr.indexOf(r) < 0; })).sort(byAmt), 'opp'); }); return x; }).sort(function (a, b) { return (b.pipe + b.w) - (a.pipe + a.w); });
+      function roiCell(x) { var roi = x.cost ? (x.w / x.cost) : null; return roi != null ? '<span class="pill ' + (roi >= 1 ? 'ok' : 'warn') + '">' + roi.toFixed(1) + '×</span>' : '—'; }
+      function tr(x, full) { return '<tr data-act="' + x.act + '"><td>' + esc(x.name) + (x.type ? ' <span class="sub">· ' + esc(x.type) + '</span>' : '') + '</td>' + (full ? '<td class="num">' + int(x.cr.length) + '</td>' : '') + '<td class="num">' + money(x.pipe) + '</td><td class="num">' + money(x.w) + '</td>' + (full ? '<td class="num">' + (x.budget ? money(x.budget) : '—') + '</td>' : '') + '<td class="num">' + (x.cost ? money(x.cost) : '—') + '</td><td class="num">' + roiCell(x) + '</td></tr>'; }
+      $('campTable').innerHTML = rows.length ? rows.slice(0, 6).map(function (x) { return tr(x); }).join('') : '<tr><td colspan="5" class="empty">No opportunities with a campaign ' + esc(P) + '.</td></tr>';
+      $('campMore').innerHTML = rows.length > 6 ? '<button class="lnk" data-expand="campTable">View all ' + rows.length + ' campaigns</button>' : '';
+      $('campMore').hidden = rows.length <= 6;
+      EXP.campTable = function () {
+        var cost = sum(rows, function (x) { return x.cost; }), w = sum(rows, function (x) { return x.w; });
+        var h = rows.length ? '<div class="tw"><table class="t"><thead><tr><th>Campaign</th><th class="num">Opps</th><th class="num">Pipeline created</th><th class="num">Won</th><th class="num">Budget</th><th class="num">Actual cost</th><th class="num">ROI</th></tr></thead><tbody>' + rows.map(function (x) { return tr(x, true); }).join('') + '</tbody></table></div>' : '<div class="empty" style="padding:24px">No opportunities with a campaign ' + esc(P) + '.</div>';
+        showModal(frame('Campaign performance', vn + ' · ' + R.name, st('campaigns', int(rows.length)) + st('pipeline created', money(sum(rows, function (x) { return x.pipe; }))) + st('won', money(w)) + st('cost', money(cost)) + st('ROI', cost ? (w / cost).toFixed(1) + '×' : '—'), h, 'Click a row for the opportunities.'));
+      };
+    })();
+
     // mine tables
-    function rowsHtml(list, cols, n, msg) {
+    function rowsHtml(list, cols, n, msg, lim) {
       if (!list.length) return '<tr><td colspan="' + n + '" class="empty">' + esc(msg) + '</td></tr>';
-      return list.slice(0, 15).map(function (r) { return '<tr data-url="' + esc(r.url) + '">' + cols(r) + '</tr>'; }).join('');
+      return list.slice(0, lim || 8).map(function (r) { return '<tr data-url="' + esc(r.url) + '">' + cols(r) + '</tr>'; }).join('');
     }
     if (my) {
       var wl = waiting.map(function (r) { return { r: r, d: daysSince(r.CreatedDate), url: LX('Lead', r.Id) }; }).sort(function (a, b) { return b.d - a.d; });
-      $('waiting').innerHTML = rowsHtml(wl, function (x) { return '<td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.r.Name) + '</a></td><td>' + esc(x.r.Company || '—') + '</td><td>' + esc(x.r.Status) + '</td><td>' + esc(x.r.Region) + '</td><td class="num"><span class="pill' + (x.d > 14 ? ' bad' : x.d > 5 ? ' warn' : '') + '">' + int(x.d) + '</span></td>'; }, 5, 'Nothing waiting. Every lead you own has moved past quality check.');
-      var sl = open.map(function (r) { return { r: r, d: daysSince(r.LastStage), url: LX('Opportunity', r.Id) }; }).filter(function (x) { return x.d >= 30; }).sort(function (a, b) { return b.d - a.d; });
-      $('stuck').innerHTML = rowsHtml(sl, function (x) { return '<td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.r.Name) + '</a></td><td>' + esc(x.r.StageName) + '</td><td class="num">' + money(x.r.Amount) + '</td><td class="num"><span class="pill ' + (x.d > 60 ? 'bad' : 'warn') + '">' + int(x.d) + '</span></td>'; }, 4, 'No stuck deals. Every open deal has moved stage in the last 30 days.');
+      $('waiting').innerHTML = rowsHtml(wl, function (x) { return '<td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.r.Name) + '</a></td><td>' + esc(x.r.Company || '—') + '</td><td>' + esc(x.r.Status) + '</td><td class="num"><span class="pill' + (x.d > 14 ? ' bad' : x.d > 5 ? ' warn' : '') + '">' + int(x.d) + '</span></td>'; }, 4, 'Nothing waiting.');
+      EXP.waiting = function () { openList('My MQLs waiting', 'Leads in New, MQL or Contacted, oldest first', wl.map(function (x) { return x.r; }), 'lead'); };
+      var sl = openAll.map(function (r) { return { r: r, d: daysSince(r.LastStage), url: LX('Opportunity', r.Id) }; }).filter(function (x) { return x.d >= 30; }).sort(function (a, b) { return b.d - a.d; });
+      $('stuck').innerHTML = rowsHtml(sl, function (x) { return '<td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.r.Name) + '</a></td><td>' + esc(x.r.StageName) + '</td><td class="num">' + money(x.r.Amount) + '</td><td class="num"><span class="pill ' + (x.d > 60 ? 'bad' : 'warn') + '">' + int(x.d) + '</span></td>'; }, 4, 'No stuck deals.');
+      EXP.stuck = function () { openList('Stuck deals', 'My open deals with no stage change for 30+ days', sl.map(function (x) { return x.r; }), 'opp'); };
     }
 
     // deals
     var dl = open.filter(function (r) { return !S.stage || r.StageName === S.stage; }).sort(byAmt);
-    $('dealsSub').textContent = 'Largest open deals · ' + vn + (S.stage ? ' · stage: ' + S.stage : '') + ' · ' + int(dl.length) + ' total';
+    $('dealsTtl').textContent = 'Open deals' + (S.stage ? ' · ' + S.stage : '');
+    $('dealsSub').textContent = vn + ' · ' + scopeTxt + ' · ' + int(dl.length) + ' deals · ' + money(sum(dl, amt));
     $('clearStage').hidden = !S.stage;
-    $('deals').innerHTML = rowsHtml(dl.map(function (r) { r.url = LX('Opportunity', r.Id); return r; }), function (r) { return '<td><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.Name) + '</a></td><td>' + esc(r.Account || '—') + '</td><td><span class="pill">' + esc(r.StageName) + '</span></td><td>' + esc(r.Region) + '</td><td>' + esc(r.Owner) + '</td><td>' + fmtDate(r.CloseDate) + '</td><td class="num">' + money(r.Amount) + '</td><td class="num">' + money(r.Weighted) + '</td>'; }, 8, 'No open deals for this selection.');
-    $('allDeals').onclick = function () { openList('Open deals · ' + vn + (S.stage ? ' · ' + S.stage : ''), 'Every open opportunity, largest first', dl, 'opp'); };
+    $('deals').innerHTML = rowsHtml(dl.map(function (r) { r.url = LX('Opportunity', r.Id); return r; }), function (r) { return '<td><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.Name) + '</a></td><td>' + esc(r.Account || '—') + '</td><td>' + esc(r.StageName) + '</td><td>' + esc(r.Forecast) + '</td><td>' + esc(r.Region) + '</td><td>' + esc(r.Owner) + '</td><td>' + (r.CloseDate && r.CloseDate < tkey ? '<span class="pill bad">' + fmtDate(r.CloseDate) + '</span>' : fmtDate(r.CloseDate)) + '</td><td class="num">' + int(r.Probability) + '%</td><td class="num">' + money(r.Amount) + '</td><td class="num">' + money(r.Weighted) + '</td>'; }, 10, 'No open deals for this selection.', 10);
+    $('dealsMore').innerHTML = dl.length > 10 ? '<button class="lnk" data-expand="deals">View all ' + int(dl.length) + ' deals</button>' : '';
+    $('dealsMore').hidden = dl.length <= 10;
+    EXP.deals = function () { openList('Open deals' + (S.stage ? ' · ' + S.stage : ''), vn + ' · ' + scopeTxt, dl, 'opp'); };
   }
 
   // ---------- tooltip ----------
@@ -494,7 +766,7 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
   function hideTip() { tip.style.opacity = 0; }
   document.addEventListener('mousemove', function (e) {
     var t = e.target.closest ? e.target.closest('[data-tip]') : null;
-    if (!t || $('ov').classList.contains('on')) return hideTip();
+    if (!t) return hideTip();
     var lines; try { lines = JSON.parse(t.getAttribute('data-tip')); } catch (x) { return hideTip(); }
     tip.innerHTML = lines.map(function (l, i) { return l.length === 1 ? '<div class="' + (i === 0 ? 'h' : 'k') + '">' + esc(l[0]) + '</div>' : '<div><span class="k">' + esc(l[0]) + ': </span>' + esc(l[1]) + '</div>'; }).join('');
     tip.style.opacity = 1;
@@ -506,11 +778,21 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
 
   // ---------- events ----------
   var clickTimer = null;
+  function saveState() { try { localStorage.setItem('pdState3', JSON.stringify({ view: S.view, period: S.period, scope: S.scope })); } catch (x) {} }
+  function rerender() { if (S.leads.length || S.opps.length) render(); }
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-close]') || e.target === $('ov')) return closeModal();
-    var row = e.target.closest('tr[data-url]');
-    if (row && !e.target.closest('a')) { window.open(row.getAttribute('data-url'), '_blank', 'noopener'); return; }
-    var a = e.target.closest('[data-act]'); if (!a) return;
+    var t = e.target;
+    if (t.closest('[data-close]') || t === $('ov')) return closeModal();
+    if (t.closest('[data-back]')) return back();
+    if (t.closest('#perBtn')) { $('perMenu').classList.toggle('on'); return; }
+    if (!t.closest('#perMenu')) closeMenu();
+    var pb = t.closest('[data-period]'); if (pb) { S.period = pb.getAttribute('data-period'); S.stage = null; closeMenu(); saveState(); return rerender(); }
+    var sb = t.closest('[data-scope]'); if (sb) { S.scope = sb.getAttribute('data-scope'); S.stage = null; saveState(); return rerender(); }
+    var xb = t.closest('[data-expand]'); if (xb) { var f = EXP[xb.getAttribute('data-expand')]; if (f) f(); return; }
+    if (t.closest('#info')) return showInfo();
+    var row = t.closest('tr[data-url]');
+    if (row && !t.closest('a')) { window.open(row.getAttribute('data-url'), '_blank', 'noopener'); return; }
+    var a = t.closest('[data-act]'); if (!a) return;
     var fn = acts[a.getAttribute('data-act')]; if (!fn) return;
     if (fn.dbl) { clearTimeout(clickTimer); clickTimer = setTimeout(fn, 220); } else fn();
   });
@@ -518,16 +800,20 @@ window.PD_ME_NAME = '{!JSENCODE($User.FirstName)}';
     var a = e.target.closest('[data-act]'); if (!a) return;
     var fn = acts[a.getAttribute('data-act')]; if (fn && fn.dbl) { clearTimeout(clickTimer); fn.dbl(); }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
-  document.querySelectorAll('#tabs .tab').forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-view'); S.stage = null; try { localStorage.setItem('pdView', S.view); } catch (x) {} if (S.leads.length || S.opps.length) render(); else document.querySelectorAll('#tabs .tab').forEach(function (bb) { bb.classList.toggle('on', bb === b); }); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('perMenu').classList.contains('on')) closeMenu(); else closeModal(); } });
+  document.querySelectorAll('#tabs .tab').forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-view'); S.stage = null; saveState(); if (S.leads.length || S.opps.length) render(); else document.querySelectorAll('#tabs .tab').forEach(function (bb) { bb.classList.toggle('on', bb === b); }); }); });
   $('clearStage').addEventListener('click', function () { S.stage = null; render(); });
-  $('refresh').addEventListener('click', function () { $('take').textContent = 'Refreshing…'; load(); });
+  $('refresh').addEventListener('click', function () { load(); });
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!$('body').hidden) render(); }, 150); });
 
+  var saved = {}; try { saved = JSON.parse(localStorage.getItem('pdState3') || '{}') || {}; } catch (x) {}
   var h = (location.hash || '').replace('#', '').toLowerCase();
-  var saved = null; try { saved = localStorage.getItem('pdView'); } catch (x) {}
-  S.view = { us: 'US', uk: 'UK', all: 'All', mine: 'Mine' }[h] || saved || 'US';
+  S.view = { us: 'US', uk: 'UK', all: 'All', mine: 'Mine' }[h] || saved.view || 'US';
+  S.period = PNAME[saved.period] ? saved.period : 'TQ'; S.scope = saved.scope === 'all' ? 'all' : 'period';
   document.querySelectorAll('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === S.view); });
+  document.querySelectorAll('[data-scope]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-scope') === S.scope); });
+  buildMenu();
+  $('perTxt').textContent = PNAME[S.period];
   load();
 })();
 //]]>
