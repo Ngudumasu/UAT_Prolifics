@@ -1,0 +1,385 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" title="Lead Action Center">
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Lead Action Center</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&amp;family=Red+Hat+Text:wght@400;500;600;700&amp;display=swap"/>
+<style>
+:root{--bg:#fbfcfe;--band:#0b1f4b;--band2:#13306e;--panel:#f3f5fa;--card:#ffffff;--ink:#101a33;--muted:#566079;--line:#dfe3ee;--hot:#e0115f;--act:#2457e6;--cold:#3f7a8f;--ok:#137a4b;--sun:#ffb020;--chipbg:#fff4f8;--chipln:#f6c9d9;--chipink:#a50d47}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Red Hat Text',Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:'Red Hat Display',Arial,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
+button,select{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #6f95ff;outline-offset:2px}
+.band{padding:clamp(22px,3vw,40px) max(4vw,16px)}
+.top{background:radial-gradient(120% 140% at 100% 0%,var(--band2) 0%,var(--band) 55%);color:#f2f5fc}
+.wrap{max-width:1240px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.hello{display:flex;gap:12px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--hot);color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(224,17,95,.25);flex:none}
+.greet{margin:0;font-size:17px;font-weight:700;color:#fff}
+.date{margin:0;font-size:13px;color:#b9c4e4}
+.ctrls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brief-btn{display:flex;gap:8px;align-items:center;background:rgba(255,176,32,.18);border:1px solid rgba(255,176,32,.55);color:#ffe2a8;border-radius:999px;padding:0 14px;min-height:38px;font-weight:600;font-size:14px}
+.brief-btn:hover{background:rgba(255,176,32,.3)}
+.seg{display:flex;background:rgba(255,255,255,.1);border-radius:999px;padding:4px}
+.seg button{background:none;border:0;color:#dfe6f7;padding:6px 14px;border-radius:999px;min-height:32px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:#0b1f4b}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px 44px;align-items:end}
+.head h1{font-size:clamp(30px,4vw,46px);font-weight:800;color:#fff}
+.wins{margin:12px 0 0;display:inline-block;font-size:14px;color:#d7f5e6;background:rgba(46,204,138,.16);border:1px solid rgba(46,204,138,.35);padding:4px 12px;border-radius:999px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;animation:rise .5s ease-out both}
+.fig b{display:block;font-family:'Red Hat Display',Arial,sans-serif;font-size:clamp(30px,3.4vw,40px);line-height:1;color:#fff;animation:num .7s cubic-bezier(.2,1.4,.4,1) both}
+.fig span{font-size:14px;color:#c3cce6}
+.fig.hot{background:linear-gradient(135deg,rgba(224,17,95,.45),rgba(224,17,95,.15));border-color:rgba(255,92,151,.5)}
+.funnel{margin-top:24px}
+.funnel h2{font-size:14px;font-weight:600;color:#c3cce6;font-family:'Red Hat Text',Arial,sans-serif;letter-spacing:0;margin-bottom:8px}
+.strip{display:flex;gap:4px;height:54px;overflow-x:auto}
+.seg2{background:rgba(255,255,255,.12);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;flex-basis:0;min-width:92px;transition:flex-grow .6s}
+.seg2 b{font-family:'Red Hat Display',Arial,sans-serif;font-size:20px;color:#fff;line-height:1}
+.seg2 span{font-size:13px;color:#c3cce6;white-space:nowrap}
+.seg2.opp{background:var(--hot)}
+.seg2.opp span{color:#fff}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 18px;font-size:13px;color:#c3cce6}
+.status b{color:#fff}
+.dot-live{width:9px;height:9px;border-radius:50%;flex:none;background:#2ecc8a;box-shadow:0 0 0 4px rgba(46,204,138,.25)}
+.mini{margin-left:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:4px 12px;min-height:30px;font-size:13px;font-weight:600}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.lane{background:var(--panel);border-radius:16px;padding:14px;border-top:4px solid var(--lc)}
+.lane header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 6px}
+.lane h2{font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
+.lane h2 i{width:11px;height:11px;border-radius:50%;flex:none;background:var(--lc)}
+.lane .cnt{font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--muted)}
+.lane .why{font-size:14px;color:var(--muted);margin:0 4px 12px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;transition:transform .2s,box-shadow .2s;animation:rise .45s ease-out both}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,31,75,.10)}
+.ct{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.ct b{font-size:16px}
+.ct small{color:var(--muted);font-size:14px;display:block}
+.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--panel);white-space:nowrap;color:var(--muted)}
+.reason{margin:10px 0 0;font-size:14px;display:flex;gap:8px;align-items:start}
+.reason i{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;padding:1px 8px;border-radius:6px;background:var(--chipbg);border:1px solid var(--chipln);color:var(--chipink)}
+.cta{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
+.meta{font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border-radius:6px;padding:2px 8px}
+.acts{display:flex;gap:8px;margin-left:auto}
+.btn{border:0;border-radius:9px;padding:10px 14px;min-height:44px;font-weight:700;font-size:14px;color:#fff;background:var(--act);display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.hot{background:var(--hot)}
+.btn.cold{background:var(--cold)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.more{margin-top:10px;width:100%;min-height:44px;border:1px dashed var(--line);border-radius:10px;background:var(--card);color:var(--act);font-weight:700;font-size:14px}
+.empty{padding:18px;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--ok);font-size:14px;font-weight:600;border:1px dashed rgba(19,122,75,.4);background:rgba(19,122,75,.06);border-radius:12px}
+.note{color:var(--muted);font-size:14px;margin:14px 0 0}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px 16px;font-size:14px;margin-bottom:16px}
+details.foot{font-size:13px;color:var(--muted);margin-top:22px}
+details.foot summary{cursor:pointer;font-weight:600}
+details.foot ul{margin:8px 0 0;padding-left:18px;line-height:1.7}
+.overlay{position:fixed;inset:0;background:rgba(7,15,38,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.on{display:flex;animation:fade .25s ease-out both}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1}
+.brief{position:relative;width:min(660px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--card);border-radius:22px;padding:26px 26px 20px;box-shadow:0 24px 60px rgba(7,15,38,.35);animation:jumble .85s cubic-bezier(.2,.9,.3,1.2) both}
+.brief-top{display:flex;gap:18px;align-items:center;padding-right:48px}
+.sunb{width:64px;height:64px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,var(--sun));box-shadow:0 0 0 8px rgba(255,176,32,.18)}
+.kicker{margin:0;font-size:13px;font-weight:700;color:var(--hot)}
+.brief h2{font-size:28px;font-weight:800;margin:2px 0 4px}
+.bline{margin:0;font-size:15px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 6px}
+.tile{border-radius:16px;padding:14px;color:#fff;display:flex;flex-direction:column;animation:bounce .7s cubic-bezier(.3,1.6,.5,1) both}
+.tile b{font-family:'Red Hat Display',Arial,sans-serif;font-size:36px;line-height:1.05}
+.tile span{font-size:13px;opacity:.92}
+.tile.t-hot{background:linear-gradient(140deg,#ff3d84,var(--hot))}
+.tile.t-act{background:linear-gradient(140deg,#4d7dff,#2457e6)}
+.tile.t-cold{background:linear-gradient(140deg,#5d9bb0,#3f7a8f)}
+.bsub{margin:16px 0 8px;font-size:14px;font-weight:800}
+.top3{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.top3 li{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 12px}
+.rank{width:30px;height:30px;flex:none;border-radius:50%;background:#0b1f4b;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.ttext{flex:1}
+.ttext b{display:block;font-size:15px}
+.ttext small{display:block;font-size:13px;color:var(--muted)}
+.bfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.bwins{font-size:14px;color:var(--ok);font-weight:600}
+.allclear{margin:16px 0 0;padding:16px;border-radius:12px;background:rgba(19,122,75,.1);color:var(--ok);font-weight:600;text-align:center}
+.sheet{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--card);border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(7,15,38,.35);animation:pop .35s cubic-bezier(.2,1.2,.4,1) both}
+.sheet h2{font-size:26px;padding-right:48px}
+.sheet .sub{color:var(--muted);margin:4px 0 16px;font-size:14px}
+.sheet h3{font-size:16px;margin:20px 0 10px}
+.trail{display:flex;flex-direction:column;gap:6px}
+.tr{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.tr .t{height:12px;border-radius:6px;background:var(--act)}
+.tr .d{text-align:right;white-space:nowrap;color:var(--muted)}
+.gate{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+.gate li{display:flex;gap:10px;align-items:center}
+.gate .ok{color:var(--ok);font-weight:700}
+.gate .no{color:var(--hot);font-weight:700}
+.task{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:8px 0;border-bottom:1px solid var(--line)}
+.task .late{color:var(--hot);font-weight:600;white-space:nowrap}
+.task .due{color:var(--muted);white-space:nowrap}
+.sheet-acts{margin-top:22px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#confirmO{z-index:46}
+.confirm{width:min(480px,100%)}
+.cerr{color:var(--hot);font-size:14px;margin:8px 0 0;min-height:1em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b1f4b;color:#fff;border-radius:12px;padding:14px 16px;display:none;gap:14px;align-items:center;max-width:min(560px,calc(100% - 32px));z-index:50;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.on{display:flex;animation:pop .3s ease-out both}
+.toast small{display:block;color:#b8c3e3;font-size:13px}
+.sk{height:160px;border-radius:16px;background:linear-gradient(90deg,#eceef2 0,#f6f7f9 50%,#eceef2 100%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes num{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+@keyframes jumble{0%{opacity:0;transform:translateY(40px) scale(.6) rotate(-8deg)}45%{opacity:1;transform:translateY(-6px) scale(1.06) rotate(3deg)}62%{transform:translateY(2px) scale(.97) rotate(-2deg)}78%{transform:scale(1.02) rotate(1deg)}100%{transform:none}}
+@keyframes bounce{0%{opacity:0;transform:translateY(26px) scale(.7) rotate(-4deg)}60%{opacity:1;transform:translateY(-6px) scale(1.07) rotate(2deg)}100%{transform:none}}
+@keyframes sh{to{background-position:-200% 0}}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}.brief-top{flex-direction:column;align-items:flex-start;padding-right:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band top">
+<div class="wrap">
+<div class="bar">
+<div class="hello"><span class="avatar" id="avatar" aria-hidden="true">·</span><div><p class="greet" id="greet">Good morning</p><p class="date" id="date">Prolifics · Lead Action Center</p></div></div>
+<div class="ctrls">
+<button class="brief-btn" id="openBrief">☀ Today’s briefing</button>
+<div class="seg" role="group" aria-label="Region">
+<button aria-pressed="true" data-r="All">All</button>
+<button aria-pressed="false" data-r="US">US</button>
+<button aria-pressed="false" data-r="UK">UK</button>
+</div>
+</div>
+</div>
+<div class="status" id="status" role="status"><span class="dot-live"></span>Loading your leads from Salesforce…</div>
+<div class="head">
+<div>
+<h1 id="finding">Your leads for today</h1>
+<p class="wins" id="wins"></p>
+</div>
+<div class="figs" id="figs"></div>
+</div>
+<div class="funnel">
+<h2>My open leads by stage</h2>
+<div class="strip" id="strip"></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<div id="error" class="err" style="display:none"></div>
+<div class="board" id="board"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+<details class="foot">
+<summary>How the lanes are worked out</summary>
+<ul>
+<li><b>Ready to convert</b>: the lead is at SQL or Opportunity, budget, authority, need and timeline are filled in, and company, service interest, rating and annual revenue are set.</li>
+<li><b>Needs action</b>: a follow-up task is overdue, an MQL is waiting to be accepted, or the lead is missing what its next stage requires.</li>
+<li><b>Going cold</b>: no activity for 7 days or more, and nothing else needs doing.</li>
+<li>Every number is read live from Salesforce with your own access, each time the page opens or you press Refresh. You see only the leads you own.</li>
+</ul>
+</details>
+</div>
+</section>
+
+<div class="overlay" id="briefO"><section class="brief" role="dialog" aria-modal="true" id="brief"></section></div>
+<div class="overlay" id="confirmO"><section class="sheet confirm" role="alertdialog" aria-modal="true" id="confirm"></section></div>
+<div class="overlay" id="drawer"><aside class="sheet" role="dialog" aria-modal="true" id="sheet"></aside></div>
+<div class="toast" id="toast" role="status"><div id="tmsg"></div></div>
+
+<script src="/soap/ajax/62.0/connection.js" type="text/javascript"></script>
+<script type="text/javascript">
+sforce.connection.sessionId = '{!$Api.Session_ID}';
+window.LAC_ME = '{!$User.Id}';
+window.LAC_FIRST = '{!JSENCODE($User.FirstName)}';
+window.LAC_NAME = '{!JSENCODE($User.FirstName)} {!JSENCODE($User.LastName)}';
+</script>
+<script type="text/javascript">
+//<![CDATA[
+(function(){
+'use strict';
+var STAGES=['New','Contacted','Nurturing','MQL','SQL','Opportunity'];
+var NEXT={New:'Contacted',Contacted:'Nurturing',Nurturing:'MQL',MQL:'SQL',SQL:'Opportunity',Opportunity:'Convert'};
+var GATES={Contacted:['contact'],Nurturing:['service','source'],MQL:['service','industry','contact'],SQL:['first','company','title','industry','contact'],Opportunity:['company','service','rating','revenue']};
+var LABEL={contact:'Email or phone',service:'Service interest',source:'Lead source',industry:'Industry',first:'First name',company:'Company',title:'Title',rating:'Rating',revenue:'Annual revenue',bant:'Budget, authority, need, timeline'};
+var US=['US','USA','UNITED STATES','UNITED STATES OF AMERICA'],UK=['UK','GB','UNITED KINGDOM','GREAT BRITAIN','ENGLAND','SCOTLAND','WALES'];
+var PAGE=6;
+var ME={id:String(window.LAC_ME||''),first:window.LAC_FIRST||'',name:window.LAC_NAME||''};
+var S={leads:[],closed:0,converted:0,more:false},loaded=false,region='All',expanded={},updatedAt=null;
+
+function $(s){return document.querySelector(s);}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function filled(v){return v!=null&&v!==''&&v!=='false'&&v!==false;}
+function has(l,k){return k==='contact'?(l.email||l.phone):k==='service'?l.service.length>0:!!l[k];}
+function missing(l,stage){return (GATES[stage]||[]).filter(function(k){return !has(l,k);});}
+function bantOk(l){return l.bant.every(Boolean);}
+function firstWord(n){return String(n||'').split(' ')[0];}
+function today(){var x=new Date();return new Date(x.getFullYear(),x.getMonth(),x.getDate());}
+function dayDiff(iso){var p=String(iso).slice(0,10).split('-').map(Number);return Math.round((new Date(p[0],p[1]-1,p[2])-today())/864e5);}
+function regionOf(c){var v=String(c||'').trim().toUpperCase();return US.indexOf(v)>=0?'US':UK.indexOf(v)>=0?'UK':(c||'Other');}
+function money(n){n=+n;return !n?'':n>=1e9?'$'+(n/1e9).toFixed(1)+'B':n>=1e6?'$'+Math.round(n/1e6)+'M':'$'+Math.round(n/1e3)+'K';}
+function rel(r,a,b){return r[a]&&r[a][b]!=null?r[a][b]:null;}
+function kids(r,k){var q=r[k];if(!q)return[];if(q.getArray)return q.getArray('records');var x=q.records;return x?(Array.isArray(x)?x:[x]):[];}
+function idOnly(s){return String(s).replace(/[^A-Za-z0-9]/g,'');}
+var LX=(function(){var h=location.hostname,base;if(/\.vf\.force\.com$/.test(h))base='https://'+h.replace(/--c\./,'.').replace(/\.vf\.force\.com$/,'.lightning.force.com');else base=location.origin;return function(id,edit){return base+'/lightning/r/Lead/'+id+'/'+(edit?'edit':'view');};})();
+
+// ---------- Salesforce (runs as the logged-in user, like Pipeline Dashboard) ----------
+function query(soql){return new Promise(function(resolve,reject){var out=[];var cb={onSuccess:function onPage(res){out=out.concat(res.getArray('records'));if(res.getBoolean('done')||!res.queryLocator)resolve(out);else sforce.connection.queryMore(res.queryLocator,{onSuccess:onPage,onFailure:cb.onFailure});},onFailure:function(e){reject(e);}};sforce.connection.query(soql,cb);});}
+function count(soql){return new Promise(function(resolve){sforce.connection.query(soql,{onSuccess:function(r){resolve(+r.size||0);},onFailure:function(){resolve(0);}});});}
+function save(kind,obj){return new Promise(function(resolve,reject){var cb={onSuccess:function(res){var r=res[0];if(r.getBoolean('success'))resolve(r);else{var e=r.errors;reject({message:(e&&(e.message||(e[0]&&e[0].message)))||'Salesforce refused the change.'});}},onFailure:function(e){reject(e);}};sforce.connection[kind]([obj],cb);});}
+function errText(e){if(!e)return'Unknown error';if(e.faultstring)return e.faultstring;if(e.message)return e.message;try{return JSON.stringify(e).slice(0,300);}catch(x){return String(e);}}
+
+function load(){
+  var uid=idOnly(ME.id);
+  return Promise.all([
+    query("SELECT Id, FirstName, LastName, Title, Company, Status, Rating, LeadSource, Industry, Country, Email, Phone, AnnualRevenue, Service_Interest__c, Budget__c, Authority__c, Business_Need__c, Purchase_Timeline__c, Marketing_Owner__r.Name, Owner.Name, CreatedDate, LastActivityDate, (SELECT Id, Subject, ActivityDate FROM Tasks WHERE IsClosed = false ORDER BY ActivityDate ASC NULLS LAST LIMIT 10) FROM Lead WHERE IsConverted = false AND OwnerId = '"+uid+"' AND Status IN ('New','Contacted','Nurturing','MQL','SQL','Opportunity') ORDER BY LastModifiedDate DESC LIMIT 400"),
+    count("SELECT COUNT() FROM Task WHERE OwnerId = '"+uid+"' AND IsClosed = true AND LastModifiedDate = TODAY AND Who.Type = 'Lead'"),
+    count("SELECT COUNT() FROM Lead WHERE IsConverted = true AND ConvertedDate = TODAY AND OwnerId = '"+uid+"'")
+  ]).then(function(res){
+    S.leads=res[0].map(function(r){return{
+      id:r.Id,first:r.FirstName||'',last:r.LastName||'',title:r.Title||'',company:r.Company||'',country:regionOf(r.Country),status:r.Status,rating:r.Rating||'',source:r.LeadSource||'',industry:r.Industry||'',
+      service:r.Service_Interest__c?String(r.Service_Interest__c).split(';'):[],email:!!r.Email,phone:!!r.Phone,revenue:money(r.AnnualRevenue),
+      bant:[r.Budget__c,r.Authority__c,r.Business_Need__c,r.Purchase_Timeline__c].map(filled),owner:rel(r,'Owner','Name')||ME.name,mkt:rel(r,'Marketing_Owner__r','Name')||'Not set',
+      idle:-dayDiff(r.LastActivityDate||r.CreatedDate),tasks:kids(r,'Tasks').map(function(t){return{id:t.Id,s:t.Subject||'Follow-up',due:t.ActivityDate?dayDiff(t.ActivityDate):99};}),trail:null};});
+    S.closed=res[1];S.converted=res[2];S.more=res[0].length>=400;
+    loaded=true;updatedAt=new Date();$('#error').style.display='none';render();
+    if(!seen())openBrief();
+  }).catch(function(e){
+    $('#error').textContent='Could not load your leads from Salesforce: '+errText(e);$('#error').style.display='block';
+    $('#board').innerHTML='';$('#status').innerHTML='<span class="dot-live" style="background:#dc2626"></span>Could not reach Salesforce <button class="mini" id="refresh">Try again</button>';
+  });
+}
+function loadTrail(l){
+  return query("SELECT Stage__c, Stage_Entry_Date__c, Stage_Exit_Date__c FROM Lead_Stage_History__c WHERE Lead__c = '"+idOnly(l.id)+"' ORDER BY Stage_Entry_Date__c ASC LIMIT 50").then(function(rows){
+    return rows.map(function(h){var a=new Date(h.Stage_Entry_Date__c),b=h.Stage_Exit_Date__c?new Date(h.Stage_Exit_Date__c):new Date();return[h.Stage__c,Math.max(0,Math.round((b-a)/864e5*10)/10)];});
+  });
+}
+
+// ---------- Rules ----------
+function classify(l){
+  var over=l.tasks.filter(function(t){return t.due<0;}).sort(function(a,b){return a.due-b.due;})[0];
+  if(['SQL','Opportunity'].indexOf(l.status)>=0&&bantOk(l)&&!missing(l,'Opportunity').length)return{lane:'ready',why:l.status==='Opportunity'?'Meets every check for conversion':'BANT complete and ready for the Opportunity stage',act:'Convert lead',kind:'convert',sort:l.status==='Opportunity'?0:1,miss:[]};
+  if(over)return{lane:'action',why:over.s+' is '+(-over.due)+' day'+(over.due<-1?'s':'')+' overdue',act:over.s.indexOf('Review and Accept')===0?'Accept MQL':'Mark done',kind:'close',task:over,sort:over.due,miss:[]};
+  var nx=NEXT[l.status],m=missing(l,nx==='Convert'?'Opportunity':nx).concat(['SQL','Opportunity'].indexOf(l.status)>=0&&!bantOk(l)?['bant']:[]);
+  if(m.length)return{lane:'action',why:nx==='Convert'?'Missing details for conversion':'Can’t move to '+nx+' yet',act:'Add '+LABEL[m[0]].toLowerCase(),kind:'edit',sort:100,miss:m};
+  if(l.idle>=7)return{lane:'cold',why:'No activity for '+l.idle+' days',act:'Send check-in',kind:'checkin',sort:-l.idle,miss:[]};
+  return{lane:'ok'};
+}
+var LANES=[{k:'ready',t:'Ready to convert',c:'var(--hot)',b:'hot',tile:'t-hot',d:'Qualified and passing every check. Convert before they cool.'},{k:'action',t:'Needs action',c:'var(--act)',b:'',tile:'t-act',d:'Overdue follow-ups and stage checks that block progress.'},{k:'cold',t:'Going cold',c:'var(--cold)',b:'cold',tile:'t-cold',d:'Quiet for a week or more. A quick check-in keeps them warm.'}];
+function view(){return S.leads.filter(function(l){return region==='All'||l.country===region;});}
+function stats(){
+  var cl=view().map(function(l){return{l:l,c:classify(l)};}),n=function(k){return cl.filter(function(x){return x.c.lane===k;}).length;};
+  return{cl:cl,ready:n('ready'),action:n('action'),cold:n('cold'),need:n('ready')+n('action')+n('cold'),closed:S.closed,converted:S.converted};
+}
+function greeting(){var h=new Date().getHours();return(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+(ME.first||firstWord(ME.name));}
+function winsText(st){return'Today so far: '+st.closed+' follow-up'+(st.closed===1?'':'s')+' closed · '+st.converted+' converted';}
+
+// ---------- Render ----------
+function render(){
+  $('#status').innerHTML='<span class="dot-live"></span><b>Live from Salesforce</b> · signed in as '+esc(ME.name)+(updatedAt?' · updated '+esc(updatedAt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):'')+(S.more?' · showing the first 400 leads':'')+'<button class="mini" id="refresh">↻ Refresh</button>';
+  if(!loaded)return;
+  var st=stats(),ls=view();
+  $('#avatar').textContent=(ME.first||ME.name).charAt(0)||'·';
+  $('#greet').textContent=greeting();
+  $('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long'}).format(new Date())+' · Prolifics Lead Action Center';
+  $('#finding').textContent=st.need?st.need+' of your leads need you today':'All your leads are on track today';
+  $('#wins').textContent=winsText(st);
+  var overdue=ls.reduce(function(a,l){return a+l.tasks.filter(function(t){return t.due<0;}).length;},0);
+  $('#figs').innerHTML=[['hot',st.ready,'ready to convert'],['',st.action,'need action'],['',st.cold,'going cold'],['',overdue,'overdue follow-ups']].map(function(f,i){return'<div class="fig '+f[0]+'" style="animation-delay:'+(i*60)+'ms"><b>'+f[1]+'</b><span>'+f[2]+'</span></div>';}).join('');
+  $('#strip').innerHTML=STAGES.map(function(s){var n=ls.filter(function(l){return l.status===s;}).length;return'<div class="seg2 '+(s==='Opportunity'?'opp':'')+'" style="flex-grow:'+Math.max(n,.7)+'" title="'+s+': '+n+'"><b>'+n+'</b><span>'+s+'</span></div>';}).join('');
+  $('#board').innerHTML=LANES.map(function(L){
+    var items=st.cl.filter(function(x){return x.c.lane===L.k;}).sort(function(a,b){return a.c.sort-b.c.sort;}),open=expanded[L.k],shown=open?items:items.slice(0,PAGE);
+    return'<section class="lane" style="--lc:'+L.c+'"><header><h2><i></i>'+L.t+'</h2><span class="cnt">'+items.length+'</span></header><p class="why">'+L.d+'</p><div class="cards">'+(items.length?shown.map(function(x,i){return card(x.l,x.c,L,i);}).join(''):'<div class="empty">✓ All clear here</div>')+'</div>'+(items.length>PAGE?'<button class="more" data-more="'+L.k+'">'+(open?'Show fewer':'Show all '+items.length)+'</button>':'')+'</section>';
+  }).join('');
+}
+function actionButton(l,c,L){
+  if(c.kind==='convert'||c.kind==='edit')return'<a class="btn '+L.b+'" href="'+esc(LX(l.id,c.kind==='edit'))+'" target="_blank" rel="noopener">'+esc(c.act)+' ↗</a>';
+  return'<button class="btn '+L.b+'" data-act="'+esc(l.id)+'">'+esc(c.act)+'</button>';
+}
+function card(l,c,L,i){
+  return'<div class="card" style="animation-delay:'+(Math.min(i,8)*60)+'ms"><div class="ct"><div><b>'+esc(l.first)+' '+esc(l.last)+'</b><small>'+esc(l.title)+(l.title&&l.company?', ':'')+esc(l.company)+'</small></div><span class="pill">'+esc(l.status)+'</span></div><p class="reason"><i style="background:'+L.c+'"></i><span>'+esc(c.why)+'</span></p>'+(c.miss.length?'<div class="chips">'+c.miss.map(function(m){return'<span class="chip">'+esc(LABEL[m])+'</span>';}).join('')+'</div>':'')+'<div class="cta"><span class="meta">'+esc(l.country)+'</span><span class="acts"><button class="btn ghost" data-open="'+esc(l.id)+'">Details</button>'+actionButton(l,c,L)+'</span></div></div>';
+}
+
+// ---------- Briefing ----------
+function bkey(){return'lac-brief-'+new Date().toISOString().slice(0,10)+'-'+ME.id;}
+function seen(){try{return localStorage.getItem(bkey())==='1';}catch(e){return false;}}
+function markSeen(){try{localStorage.setItem(bkey(),'1');}catch(e){}}
+function openBrief(){
+  if(!loaded)return;
+  var st=stats(),order={ready:0,action:1,cold:2};
+  var top=st.cl.filter(function(x){return x.c.lane!=='ok';}).sort(function(a,b){return order[a.c.lane]-order[b.c.lane]||a.c.sort-b.c.sort;}).slice(0,3);
+  var line=!st.need?'Nothing is waiting on you. Enjoy the clear runway.':st.ready?st.ready+' '+(st.ready===1?'lead is':'leads are')+' ready to convert. Start there, then clear the follow-ups.':'Start with the overdue follow-ups, then warm up the quiet leads.';
+  $('#brief').innerHTML='<button class="x" data-close="brief" aria-label="Close briefing">×</button>'+
+  '<div class="brief-top"><div class="sunb" aria-hidden="true"></div><div><p class="kicker">Your lead plan for today · live from Salesforce</p><h2>'+esc(greeting())+'</h2><p class="bline">'+esc(line)+'</p></div></div>'+
+  '<div class="tiles">'+LANES.map(function(L,i){return'<div class="tile '+L.tile+'" style="animation-delay:'+(120+i*110)+'ms"><b>'+st[L.k]+'</b><span>'+L.t+'</span></div>';}).join('')+'</div>'+
+  (top.length?'<p class="bsub">Start with these</p><ol class="top3">'+top.map(function(x,i){var L=LANES.filter(function(y){return y.k===x.c.lane;})[0];return'<li><span class="rank">'+(i+1)+'</span><div class="ttext"><b>'+esc(x.l.first)+' '+esc(x.l.last)+'</b><small>'+esc(x.c.why)+'</small></div>'+actionButton(x.l,x.c,L)+'</li>';}).join('')+'</ol>':'<p class="allclear">✓ Every one of your leads is on track</p>')+
+  '<div class="bfoot"><span class="bwins">'+esc(winsText(st))+'</span><button class="btn hot" data-close="brief">Let’s go</button></div>';
+  $('#briefO').classList.add('on');
+}
+function closeBrief(){$('#briefO').classList.remove('on');markSeen();}
+
+// ---------- Details ----------
+function trailHtml(t){if(!t||!t.length)return'<p class="note">No stage history recorded yet.</p>';var max=Math.max.apply(null,t.map(function(x){return x[1];}).concat([1]));return'<div class="trail">'+t.map(function(x,i){return'<div class="tr"><span>'+esc(x[0])+'</span><div class="t" style="width:'+Math.max(4,x[1]/max*100)+'%;'+(i===t.length-1?'background:var(--hot)':'')+'"></div><span class="d">'+x[1]+' day'+(x[1]===1?'':'s')+'</span></div>';}).join('')+'</div>';}
+function openLead(id){
+  var l=S.leads.filter(function(x){return x.id===id;})[0];if(!l)return;
+  var c=classify(l),nx=NEXT[l.status],L=LANES.filter(function(x){return x.k===c.lane;})[0];
+  var gate=nx==='Convert'?GATES.Opportunity.concat(['bant']):(GATES[nx]||[]).concat(l.status==='SQL'?['bant']:[]);
+  $('#sheet').innerHTML='<button class="x" data-close="sheet" aria-label="Close">×</button><h2 id="dname">'+esc(l.first)+' '+esc(l.last)+'</h2><p class="sub">'+esc(l.title)+(l.title&&l.company?', ':'')+esc(l.company)+' · '+esc(l.country)+'<br/>Rating '+esc(l.rating||'not set')+' · '+esc(l.source||'No source')+' · '+esc(l.service.join(', ')||'No service interest')+'</p>'+
+  '<p><b>Why it’s on your board:</b> '+esc(c.why||'On track')+'</p>'+
+  '<h3>Time in each stage</h3><div id="trailBox">'+(l.trail==null?'<p class="note">Loading stage history…</p>':trailHtml(l.trail))+'</div>'+
+  '<h3>'+(nx==='Convert'?'Conversion checks':'What '+esc(nx)+' needs')+'</h3><ul class="gate">'+gate.map(function(k){var ok=k==='bant'?bantOk(l):has(l,k);return'<li><span class="'+(ok?'ok':'no')+'">'+(ok?'✓':'✗')+'</span>'+esc(LABEL[k])+' <span class="note" style="margin:0">'+(ok?'done':'missing')+'</span></li>';}).join('')+'</ul>'+
+  '<h3>Open follow-ups</h3>'+(l.tasks.length?l.tasks.map(function(t){return'<div class="task"><span>'+esc(t.s)+'</span>'+(t.due===99?'<span class="due">No due date</span>':t.due<0?'<span class="late">'+(-t.due)+'d overdue</span>':'<span class="due">'+(t.due===0?'Due today':'Due in '+t.due+'d')+'</span>')+'</div>';}).join(''):'<p class="note">None open</p>')+
+  '<h3>Owners</h3><p class="note" style="margin:0">Sales: '+esc(l.owner)+' · Marketing: '+esc(l.mkt)+'</p>'+
+  '<p class="sheet-acts"><a class="btn ghost" href="'+esc(LX(l.id))+'" target="_blank" rel="noopener">Open in Salesforce ↗</a>'+(c.act&&L?actionButton(l,c,L):'')+'</p>';
+  $('#drawer').classList.add('on');
+  if(l.trail==null){loadTrail(l).then(function(t){l.trail=t;},function(){l.trail=[];}).then(function(){var b=$('#trailBox');if(b&&$('#dname').textContent===l.first+' '+l.last)b.innerHTML=trailHtml(l.trail);});}
+}
+function closeLead(){$('#drawer').classList.remove('on');}
+
+// ---------- Actions ----------
+function toast(html){$('#tmsg').innerHTML=html;$('#toast').classList.add('on');clearTimeout(window.lacT);window.lacT=setTimeout(function(){$('#toast').classList.remove('on');},6000);}
+function act(id){
+  var l=S.leads.filter(function(x){return x.id===id;})[0];if(!l)return;var c=classify(l);
+  var due=new Date(Date.now()+2*864e5),iso=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
+  var what=c.kind==='close'?'Mark the task “'+esc(c.task.s)+'” on '+esc(l.first)+' '+esc(l.last)+' as <b>Completed</b>.':'Create a task “Check-in: keep the lead warm” on '+esc(l.first)+' '+esc(l.last)+', assigned to you, due '+esc(due.toLocaleDateString())+'.';
+  $('#confirm').innerHTML='<h2>'+esc(c.act)+'?</h2><p>'+what+'</p><p class="note">Saved in Salesforce as '+esc(ME.name)+'. Your validation rules and flows still run.</p><p class="sheet-acts"><button class="btn ghost" data-close="confirm">Cancel</button><button class="btn '+(c.kind==='checkin'?'cold':'')+'" id="doIt">'+esc(c.act)+'</button></p><p class="cerr" id="cerr" role="alert"></p>';
+  $('#confirmO').classList.add('on');
+  $('#doIt').onclick=function(){
+    var b=$('#doIt');b.disabled=true;b.textContent='Saving…';
+    var o;
+    if(c.kind==='close'){o=new sforce.SObject('Task');o.Id=c.task.id;o.Status='Completed';}
+    else{o=new sforce.SObject('Task');o.WhoId=l.id;o.OwnerId=ME.id;o.Subject='Check-in: keep the lead warm';o.ActivityDate=iso;o.Status='Not Started';o.Priority='Normal';o.Description='Created from the Lead Action Center.';}
+    save(c.kind==='close'?'update':'create',o).then(function(){
+      $('#confirmO').classList.remove('on');closeLead();closeBrief();
+      toast('<b>Nice work: '+esc(c.act)+' · '+esc(l.first)+' '+esc(l.last)+'</b><small>Saved in Salesforce. Refreshing your board…</small>');
+      return load();
+    },function(e){b.disabled=false;b.textContent='Try again';$('#cerr').textContent='Salesforce said: '+errText(e);});
+  };
+}
+
+// ---------- Events ----------
+document.addEventListener('click',function(e){
+  var t=e.target,a=t.closest('[data-act]'),o=t.closest('[data-open]'),r=t.closest('[data-r]'),m=t.closest('[data-more]'),cl=t.closest('[data-close]');
+  if(t.id==='refresh'){$('#status').innerHTML='<span class="dot-live"></span>Refreshing…';load();return;}
+  if(a){act(a.getAttribute('data-act'));return;}
+  if(o){openLead(o.getAttribute('data-open'));return;}
+  if(cl){var k=cl.getAttribute('data-close');if(k==='brief')closeBrief();else if(k==='confirm')$('#confirmO').classList.remove('on');else closeLead();return;}
+  if(m){expanded[m.getAttribute('data-more')]=!expanded[m.getAttribute('data-more')];render();return;}
+  if(r){region=r.getAttribute('data-r');document.querySelectorAll('[data-r]').forEach(function(b){b.setAttribute('aria-pressed',String(b===r));});render();return;}
+  if(t.id==='briefO')closeBrief();
+  if(t.id==='drawer')closeLead();
+  if(t.id==='confirmO')$('#confirmO').classList.remove('on');
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('#confirmO').classList.contains('on')){$('#confirmO').classList.remove('on');return;}closeLead();if($('#briefO').classList.contains('on'))closeBrief();}});
+$('#openBrief').addEventListener('click',openBrief);
+load();
+})();
+//]]>
+</script>
+</body>
+</html>
+</apex:page>
