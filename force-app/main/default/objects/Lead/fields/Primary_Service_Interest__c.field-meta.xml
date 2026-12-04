@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Primary_Service_Interest__c</fullName>
+    <description>First selected Service Interest (AI &gt; Data &gt; SAP &gt; Salesforce &gt; QE &gt; Cloud). Lets reports and dashboards group and filter by service interest (US-060).</description>
+    <externalId>false</externalId>
+    <formula>IF(INCLUDES(Service_Interest__c, &quot;AI&quot;), &quot;AI&quot;, IF(INCLUDES(Service_Interest__c, &quot;Data&quot;), &quot;Data&quot;, IF(INCLUDES(Service_Interest__c, &quot;SAP&quot;), &quot;SAP&quot;, IF(INCLUDES(Service_Interest__c, &quot;Salesforce&quot;), &quot;Salesforce&quot;, IF(INCLUDES(Service_Interest__c, &quot;QE&quot;), &quot;QE&quot;, IF(INCLUDES(Service_Interest__c, &quot;Cloud&quot;), &quot;Cloud&quot;, &quot;Not specified&quot;))))))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>First selected Service Interest, used for reporting.</inlineHelpText>
+    <label>Primary Service Interest</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
