@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Lets users create and edit Contacts with the FD record type, which Pursuit Members require.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Pursuit FD Access</label>
+    <recordTypeVisibilities>
+        <recordType>Contact.FD</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+</PermissionSet>
