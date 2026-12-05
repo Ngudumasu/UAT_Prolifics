@@ -163,12 +163,20 @@ private class PursuitServiceTest {
         Id rtId = fdRecordTypeId();
         System.assertNotEquals(null, rtId, 'The Contact record type "' + FD_RECORD_TYPE + '" does not exist in this org');
 
-        Contact fd = tryCreateFdContact(rtId);
+        // One Account for every attempt, so the org's duplicate rules don't block repeated test Accounts.
+        Account a = new Account(Name = 'Pursuit FD Account', BillingCountry = 'United States');
+        Database.SaveResult ar = Database.insert(a, allowDuplicates());
+        Id accountId = ar.isSuccess() ? a.Id : testAccount().Id;
+
+        Integer attempt = 0;
+        Contact fd = tryCreateFdContact(rtId, accountId, attempt);
         if (fd != null) return fd;
 
         for (User u : fdCandidates()) {
+            attempt++;
+            Integer n = attempt;
             System.runAs(u) {
-                fd = tryCreateFdContact(rtId);
+                fd = tryCreateFdContact(rtId, accountId, n);
             }
             if (fd != null) return fd;
         }
@@ -185,17 +193,22 @@ private class PursuitServiceTest {
         return null;
     }
 
-    private static Contact tryCreateFdContact(Id rtId) {
+    // Saves even when an org duplicate rule only warns; allOrNone = false so failures come back as results.
+    private static Database.DMLOptions allowDuplicates() {
+        Database.DMLOptions opts = new Database.DMLOptions();
+        opts.DuplicateRuleHeader.allowSave = true;
+        opts.DuplicateRuleHeader.runAsCurrentUser = true;
+        opts.OptAllOrNone = false;
+        return opts;
+    }
+
+    private static Contact tryCreateFdContact(Id rtId, Id accountId, Integer attempt) {
         try {
-            Account a = new Account(Name = 'Pursuit FD Account', BillingCountry = 'United States');
-            Database.SaveResult ar = Database.insert(a, false);
-            if (!ar.isSuccess()) {
-                fdLastError = describeErrors(ar.getErrors());
-                return null;
-            }
-            Contact c = new Contact(FirstName = 'Test', LastName = 'Engineer', Email = 'fd.test@example.com',
-                                    AccountId = a.Id, RecordTypeId = rtId);
-            Database.SaveResult cr = Database.insert(c, false);
+            // Unique name and email per attempt, so duplicate rules don't match an earlier attempt.
+            Contact c = new Contact(FirstName = 'Test', LastName = 'Engineer ' + attempt,
+                                    Email = 'fd.test' + attempt + '@example.com',
+                                    AccountId = accountId, RecordTypeId = rtId);
+            Database.SaveResult cr = Database.insert(c, allowDuplicates());
             if (!cr.isSuccess()) {
                 fdLastError = describeErrors(cr.getErrors());
                 return null;
@@ -363,7 +376,7 @@ private class PursuitServiceTest {
     @IsTest
     static void addingMemberNotifiesFdAndRollsUp() {
         Contact fd = createFdContact();
-        Pursuit__c p = new Pursuit__c(Name = 'Manual Pursuit', Account__c = fd.AccountId, Stage__c = 'Demo',
+        Pursuit__c p = new Pursuit__c(Name = 'Manual Pursuit', Account__c = testAccount().Id, Stage__c = 'Demo',
                                       Pursuit_Lead__c = UserInfo.getUserId(),
                                       Target_Close__c = Date.today().addDays(60));
         insert p;
