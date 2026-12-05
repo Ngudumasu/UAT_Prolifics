@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Contact_Details_For_Contacted</fullName>
+    <active>true</active>
+    <description>Requires either Email or Phone when moving a Lead to Contacted.</description>
+    <errorConditionFormula>AND(
+            ISCHANGED(Status),
+            ISPICKVAL(Status, &quot;Contacted&quot;),
+            ISBLANK(Email),
+            ISBLANK(Phone)
+        )</errorConditionFormula>
+    <errorMessage>Please provide either an Email Address or Phone Number before moving this Lead to Contacted.</errorMessage>
+</ValidationRule>

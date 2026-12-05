@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Information_For_MQL</fullName>
+    <active>true</active>
+    <description>Requires Service Interest, Industry and Email or Phone when moving a Lead to MQL</description>
+    <errorConditionFormula>AND(
+            ISCHANGED(Status),
+            ISPICKVAL(Status, &quot;MQL&quot;),
+            OR(
+                AND(
+                    NOT(INCLUDES(Service_Interest__c, &quot;AI&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;Data&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;SAP&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;Salesforce&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;QE&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;Cloud&quot;))
+                ),
+                ISBLANK(TEXT(Industry)),
+                AND(
+                    ISBLANK(Email),
+                    ISBLANK(Phone)
+                )
+            )
+        )</errorConditionFormula>
+    <errorMessage>Please provide Service Interest, Industry and either Email or Phone before moving this Lead to MQL.</errorMessage>
+</ValidationRule>

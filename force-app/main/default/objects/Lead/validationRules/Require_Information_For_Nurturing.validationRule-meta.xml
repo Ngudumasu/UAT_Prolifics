@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Information_For_Nurturing</fullName>
+    <active>true</active>
+    <description>Requires Service Interest and Lead Source when moving a Lead to Nurturing.</description>
+    <errorConditionFormula>AND(
+            ISCHANGED(Status),
+            ISPICKVAL(Status, &quot;Nurturing&quot;),
+            OR(
+                AND(
+                    NOT(INCLUDES(Service_Interest__c, &quot;AI&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;Data&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;SAP&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;Salesforce&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;QE&quot;)),
+                    NOT(INCLUDES(Service_Interest__c, &quot;Cloud&quot;))
+                ),
+                ISBLANK(TEXT(LeadSource))
+            )
+        )</errorConditionFormula>
+    <errorMessage>Please select at least one Service Interest and a Lead Source before moving this Lead to Nurturing.</errorMessage>
+</ValidationRule>

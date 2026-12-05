@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FD_Contact_Must_Be_FD</fullName>
+    <active>true</active>
+    <description>Pursuit members must be Contacts with the FD record type.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Contact__c)), Contact__r.RecordType.DeveloperName &lt;&gt; &quot;FD&quot;)</errorConditionFormula>
+    <errorMessage>Select a Contact with the FD record type.</errorMessage>
+</ValidationRule>
