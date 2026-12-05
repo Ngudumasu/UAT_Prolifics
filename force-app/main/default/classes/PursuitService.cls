@@ -36,7 +36,7 @@ public without sharing class PursuitService {
         for (Opportunity o : opps) {
             if (!oppIds.contains(o.Id) || existing.contains(o.Id)) continue;
             String nm = (o.Name == null ? 'Pursuit' : o.Name);
-            if (nm.length() > 71) nm = nm.left(71);
+            if (nm.length() > 70) nm = nm.left(70); // Name is Text(80): 70 + " - Pursuit" (10) = 80
             inserts.add(new Pursuit__c(
                 Name = nm + ' - Pursuit',
                 Opportunity__c = o.Id,
