@@ -40,68 +40,6 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>FD_Availability__c</picklist>
-        <values>
-            <fullName>Available</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Fully Allocated</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>On Leave</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Partially Available</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>FD_Skills__c</picklist>
-        <values>
-            <fullName>Agentforce</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Apex%2FLWC</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>CPQ%2FRevenue Cloud</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Data Cloud</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Experience Cloud</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Integration</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Marketing Cloud</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>MuleSoft</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Sales Cloud</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Service Cloud</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>GenderIdentity</picklist>
         <values>
             <fullName>Female</fullName>
