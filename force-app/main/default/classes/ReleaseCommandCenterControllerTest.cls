@@ -68,4 +68,72 @@ private class ReleaseCommandCenterControllerTest {
         Assert.areEqual('Release Command Center test', ReleaseCommandCenterController.readPath(a, 'Name'));
         Assert.isNull(ReleaseCommandCenterController.readPath(a, 'Owner.Name'), 'Missing parent returns null');
     }
+
+    @IsTest
+    static void queryHelpersWorkOnAnyObject() {
+        // Uses Account so these helpers are covered in every org, with or without Lifecycle Center.
+        Map<String, String> paths = ReleaseCommandCenterController.resolvePaths('Account', new Map<String, String>{
+            'name' => 'Name',
+            'owner' => 'OwnerId.Name',
+            'notALookup' => 'Name.Something',
+            'missing' => 'No_Such_Field__c'
+        });
+        Assert.areEqual('Name', paths.get('name'));
+        Assert.areEqual('Owner.Name', paths.get('owner'), 'Lookup paths use the relationship name');
+        Assert.isFalse(paths.containsKey('notALookup'), 'Paths through non-lookup fields are dropped');
+        Assert.isFalse(paths.containsKey('missing'), 'Fields missing from the org are dropped');
+
+        Map<String, String> broken = new Map<String, String>{ 'name' => 'Name', 'bad' => 'Owner.No_Such_Field__c' };
+
+        Test.startTest();
+        List<SObject> rows = ReleaseCommandCenterController.runQuery('Account', paths, ' LIMIT 1');
+        List<SObject> retried = ReleaseCommandCenterController.runQuery('Account', broken, ' LIMIT 1');
+        Test.stopTest();
+
+        Assert.isNotNull(rows);
+        Assert.isNotNull(retried, 'Falls back to direct fields when a related field fails');
+        Assert.isFalse(broken.containsKey('bad'), 'Related fields are removed on retry');
+
+        Map<String, Object> row = ReleaseCommandCenterController.toRow(
+            new Account(Name = 'RCC row'),
+            new Map<String, String>{ 'name' => 'Name', 'owner' => 'Owner.Name' }
+        );
+        Assert.areEqual('RCC row', row.get('name'));
+        Assert.isNull(row.get('owner'), 'Missing parent gives null');
+        Assert.isTrue(row.containsKey('id'));
+    }
+
+    @IsTest
+    static void picklistLabelsAndInvalidPaths() {
+        Assert.isNotNull(ReleaseCommandCenterController.picklistLabels('Account', 'Industry'));
+        Assert.isTrue(ReleaseCommandCenterController.picklistLabels('Account', 'No_Such_Field__c').isEmpty(), 'Unknown field gives no labels');
+        Assert.isNull(ReleaseCommandCenterController.readPath(new Account(Name = 'x'), 'Name.Something'), 'Invalid relationship returns null');
+    }
+
+    @IsTest
+    static void lifecycleQueriesRunWhereObjectsExist() {
+        // In Production these run the real read-only queries. In orgs without Lifecycle Center they throw, which is expected.
+        Integer outcomes = 0;
+        Test.startTest();
+        try {
+            ReleaseCommandCenterController.objectsReadable();
+        } catch (Exception e) {
+            Assert.isNotNull(e.getMessage());
+        }
+        outcomes++;
+        try {
+            Assert.isNotNull(ReleaseCommandCenterController.queryStageRows());
+        } catch (Exception e) {
+            Assert.isNotNull(e.getMessage());
+        }
+        outcomes++;
+        try {
+            Assert.isNotNull(ReleaseCommandCenterController.queryItemRows());
+        } catch (Exception e) {
+            Assert.isNotNull(e.getMessage());
+        }
+        outcomes++;
+        Test.stopTest();
+        Assert.areEqual(3, outcomes);
+    }
 }

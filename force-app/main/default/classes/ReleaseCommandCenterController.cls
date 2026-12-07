@@ -207,13 +207,13 @@ public with sharing class ReleaseCommandCenterController {
         return gd.containsKey(WORK_ITEM.toLowerCase()) && gd.containsKey(STAGE.toLowerCase());
     }
 
-    private static Boolean objectsReadable() {
+    @TestVisible private static Boolean objectsReadable() {
         Map<String, Schema.SObjectType> gd = Schema.getGlobalDescribe();
         return gd.get(WORK_ITEM.toLowerCase()).getDescribe().isAccessible()
             && gd.get(STAGE.toLowerCase()).getDescribe().isAccessible();
     }
 
-    private static List<Map<String, Object>> queryStageRows() {
+    @TestVisible private static List<Map<String, Object>> queryStageRows() {
         Map<String, String> paths = resolvePaths(STAGE, new Map<String, String>{
             'name' => 'Name',
             'nextStageId' => 'NextStageId',
@@ -228,7 +228,7 @@ public with sharing class ReleaseCommandCenterController {
         return rows;
     }
 
-    private static List<Map<String, Object>> queryItemRows() {
+    @TestVisible private static List<Map<String, Object>> queryItemRows() {
         Map<String, String> paths = resolvePaths(WORK_ITEM, new Map<String, String>{
             'key' => 'Name',
             'subject' => 'Subject',
@@ -256,7 +256,7 @@ public with sharing class ReleaseCommandCenterController {
      * 'AssignedToId.Name' becomes 'AssignedTo.Name' using the field's relationship name.
      * Fields that don't exist are dropped, so a schema change can't break the query.
      */
-    private static Map<String, String> resolvePaths(String objectName, Map<String, String> wanted) {
+    @TestVisible private static Map<String, String> resolvePaths(String objectName, Map<String, String> wanted) {
         Map<String, Schema.SObjectField> fields =
             Schema.getGlobalDescribe().get(objectName.toLowerCase()).getDescribe().fields.getMap();
         Map<String, String> resolved = new Map<String, String>();
@@ -280,7 +280,7 @@ public with sharing class ReleaseCommandCenterController {
     }
 
     /** Runs the query read-only as the user; if a related field fails, retries with direct fields only. */
-    private static List<SObject> runQuery(String objectName, Map<String, String> paths, String tail) {
+    @TestVisible private static List<SObject> runQuery(String objectName, Map<String, String> paths, String tail) {
         try {
             return Database.query(buildSoql(objectName, paths.values(), tail), AccessLevel.USER_MODE);
         } catch (Exception e) {
@@ -303,7 +303,7 @@ public with sharing class ReleaseCommandCenterController {
         return 'SELECT ' + String.join(new List<String>(unique), ', ') + ' FROM ' + objectName + tail;
     }
 
-    private static Map<String, Object> toRow(SObject record, Map<String, String> paths) {
+    @TestVisible private static Map<String, Object> toRow(SObject record, Map<String, String> paths) {
         Map<String, Object> row = new Map<String, Object>{ 'id' => record.Id };
         for (String key : paths.keySet()) {
             row.put(key, readPath(record, paths.get(key)));
@@ -324,7 +324,7 @@ public with sharing class ReleaseCommandCenterController {
         }
     }
 
-    private static Map<String, String> picklistLabels(String objectName, String fieldName) {
+    @TestVisible private static Map<String, String> picklistLabels(String objectName, String fieldName) {
         Map<String, String> labels = new Map<String, String>();
         Schema.SObjectField f = Schema.getGlobalDescribe().get(objectName.toLowerCase())
             .getDescribe().fields.getMap().get(fieldName.toLowerCase());
