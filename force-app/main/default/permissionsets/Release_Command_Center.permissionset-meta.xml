@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities>
+        <application>Release_Command_Center</application>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <classAccesses>
+        <apexClass>ReleaseCommandCenterController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>Opens the Release Command Center app. Read access to Lifecycle Center records comes from the Lifecycle Center User permission set.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Release Command Center</label>
+    <tabSettings>
+        <tab>Release_Command_Center</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

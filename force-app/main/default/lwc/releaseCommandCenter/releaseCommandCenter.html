@@ -1,0 +1,223 @@
+<template>
+    <div class="rcc">
+        <!-- Command deck: the only dark area -->
+        <section class="deck">
+            <div class="deck__grid" aria-hidden="true"></div>
+
+            <header class="header">
+                <div class="brand">
+                    <div class="brand__mark" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" width="28" height="28" fill="none">
+                            <circle cx="24" cy="24" r="17" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"></circle>
+                            <ellipse cx="24" cy="24" rx="20" ry="8" stroke="currentColor" stroke-width="1.5" transform="rotate(-28 24 24)"></ellipse>
+                            <circle cx="24" cy="24" r="5" fill="currentColor"></circle>
+                            <circle cx="40" cy="15" r="2.6" fill="currentColor"></circle>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="eyebrow">Lifecycle Center · Pipeline view</p>
+                        <h1 class="title">Release Command Center</h1>
+                        <p class="subtitle">{projectName}<span class="subtitle__sep">/</span>{pipelineName}</p>
+                    </div>
+                </div>
+                <div class="header__actions">
+                    <span lwc:if={isSample} class="badge badge--sample" title="This org doesn't host Lifecycle Center, so sample data is shown. Real work items appear in Production.">
+                        <span class="badge__dot"></span>Sample data
+                    </span>
+                    <span lwc:elseif={hasBoard} class="badge badge--live" title="Data refreshes every 60 seconds">
+                        <span class="badge__dot"></span>Live
+                    </span>
+                    <span class="updated">Updated {updatedLabel}</span>
+                    <button class={refreshClass} onclick={handleRefresh} title="Refresh now" aria-label="Refresh data">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                            <path d="M21 4v5h-5"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div lwc:if={isLoading} class="loading" aria-busy="true" aria-label="Loading pipeline">
+                <div class="skeleton skeleton--row"></div>
+                <div class="skeleton skeleton--row"></div>
+            </div>
+
+            <template lwc:if={hasBoard}>
+                <!-- KPI strip -->
+                <div class="kpis" role="group" aria-label="Work item summary">
+                    <div class="kpi kpi--hero">
+                        <div class="hero__main">
+                            <span class="kpi__label">Active work items</span>
+                            <span class="kpi__value kpi__value--hero">{activeCount}</span>
+                            <span class="kpi__meta">{closedCount} closed · {totalCount} total</span>
+                        </div>
+                        <div class="pulse" role="timer" aria-label="Current time">
+                            <span class="pulse__head"><span class="pulse__dot" aria-hidden="true"></span>Live pulse</span>
+                            <span class="pulse__time">{clockTime}</span>
+                            <span class="pulse__date">{clockDate}</span>
+                        </div>
+                    </div>
+                    <template for:each={kpiTiles} for:item="k">
+                        <div key={k.key} class="kpi">
+                            <span class="kpi__label">{k.label}</span>
+                            <span class="kpi__value">{k.count}</span>
+                            <span class="meter" aria-hidden="true"><span class="meter__fill" style={k.meterStyle}></span></span>
+                            <span class="kpi__meta">{k.meta}</span>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Pipeline flow -->
+                <div class="flow" role="list" aria-label="Pipeline stages">
+                    <template for:each={flowNodes} for:item="n">
+                        <div key={n.id} class={n.cls} role="listitem">
+                            <div class="node__top">
+                                <span class="node__index">{n.indexLabel}</span>
+                                <span class="node__env">{n.environmentName}</span>
+                            </div>
+                            <div class="node__name">{n.name}</div>
+                            <div class="node__count">{n.count}<span class="node__unit">items</span></div>
+                            <span class="meter" aria-hidden="true"><span class="meter__fill" style={n.shareStyle}></span></span>
+                            <span class="node__meta">{n.shareLabel}</span>
+                            <span lwc:if={n.hasNext} class="beam" aria-hidden="true"><span class="beam__pulse"></span></span>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </section>
+
+        <!-- Light working area -->
+        <div class="body">
+            <div lwc:if={errorMessage} class="alert" role="alert">
+                <span class="alert__icon" aria-hidden="true">!</span>{errorMessage}
+            </div>
+
+            <template lwc:if={hasBoard}>
+                <div lwc:if={hasConflicts} class="conflict" role="status">
+                    <span class="conflict__icon" aria-hidden="true">!</span>{conflictLabel}
+                </div>
+
+                <!-- Status mix -->
+                <section lwc:if={hasMix} class="mix" aria-label="Status mix of active work items">
+                    <div class="mix__head">
+                        <h2 class="section-title">Status mix</h2>
+                        <ul class="legend">
+                            <template for:each={mixSegments} for:item="s">
+                                <li key={s.key} class="legend__item">
+                                    <span class="dot" style={s.dotStyle}></span>{s.label}<span class="legend__count">{s.count}</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                    <div class="mix__track">
+                        <div class="mix__bar" role="img" aria-label={mixAria}>
+                            <template for:each={mixSegments} for:item="s">
+                                <span
+                                    key={s.key}
+                                    class="mix__seg"
+                                    style={s.style}
+                                    data-key={s.key}
+                                    tabindex="0"
+                                    aria-label={s.aria}
+                                    onmouseenter={handleSegEnter}
+                                    onmouseleave={handleSegLeave}
+                                    onfocus={handleSegEnter}
+                                    onblur={handleSegLeave}
+                                ></span>
+                            </template>
+                        </div>
+                        <div lwc:if={tooltip} class="tooltip" style={tooltip.style} role="tooltip">
+                            <span class="tooltip__label"><span class="dot" style={tooltip.dotStyle}></span>{tooltip.label}</span>
+                            <span class="tooltip__value">{tooltip.count} · {tooltip.pct}</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Filters -->
+                <section class="toolbar" aria-label="Filters">
+                    <label class="search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.5-3.5"></path>
+                        </svg>
+                        <input
+                            type="search"
+                            class="search__input"
+                            placeholder="Search by ID, title or person"
+                            value={searchTerm}
+                            oninput={handleSearch}
+                            aria-label="Search work items"
+                        />
+                    </label>
+                    <div class="chips" role="group" aria-label="Filter by status">
+                        <template for:each={filterChips} for:item="c">
+                            <button key={c.key} class={c.cls} data-key={c.key} aria-pressed={c.pressed} onclick={handleChip}>
+                                {c.label}<span class="chip__count">{c.count}</span>
+                            </button>
+                        </template>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" class="toggle__input" checked={showClosed} onchange={handleToggleClosed} />
+                        <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+                        Show closed
+                    </label>
+                    <span class="toolbar__count">{visibleCountLabel}</span>
+                </section>
+
+                <div lwc:if={notice} class="notice" role="status">{notice}</div>
+
+                <!-- Board -->
+                <section class="board" style={boardStyle} aria-label="Work items by pipeline stage">
+                    <template for:each={columns} for:item="col">
+                        <div key={col.id} class={col.cls}>
+                            <div class="column__head">
+                                <div class="column__titles">
+                                    <span class="column__name">{col.name}</span>
+                                    <span class="column__env">{col.environmentName}</span>
+                                </div>
+                                <span class="column__count">{col.count}</span>
+                            </div>
+                            <div class="column__body">
+                                <template for:each={col.cards} for:item="c">
+                                    <article
+                                        key={c.id}
+                                        class={c.cls}
+                                        style={c.style}
+                                        tabindex="0"
+                                        data-id={c.id}
+                                        aria-label={c.aria}
+                                        onclick={handleOpen}
+                                        onkeydown={handleCardKey}
+                                    >
+                                        <div class="card__top">
+                                            <span class="card__key">{c.key}</span>
+                                            <span class="status">
+                                                <span lwc:if={c.isAlert} class="status__alert" aria-hidden="true">!</span>
+                                                <span lwc:else class="dot"></span>{c.statusLabel}
+                                            </span>
+                                        </div>
+                                        <p class="card__subject">{c.subject}</p>
+                                        <div class="card__foot">
+                                            <span class="avatar" aria-hidden="true">{c.initials}</span>
+                                            <span class="card__who">{c.assignee}</span>
+                                            <span lwc:if={c.approved} class="approved" title="Approved for promotion">
+                                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M20 6 9 17l-5-5"></path>
+                                                </svg>
+                                                <span>Approved</span>
+                                            </span>
+                                            <span class="card__time">{c.ago}</span>
+                                        </div>
+                                    </article>
+                                </template>
+                                <div lwc:if={col.isEmpty} class="column__empty">No work items here</div>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+
+                <footer class="foot">Read-only view of Lifecycle Center data · Select a card to open the work item</footer>
+            </template>
+        </div>
+    </div>
+</template>
